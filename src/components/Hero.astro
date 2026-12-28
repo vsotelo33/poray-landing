@@ -1,0 +1,170 @@
+---
+import art from "../assets/brand/hero.svg?url";
+import vehicle from "../assets/screens/vehicle.jpg";
+import Phone from "./Phone.astro";
+
+// Real elevation profile of the Taucca to Lamay descent, exaggerated.
+const profile =
+  "0,56 22,54 45,53 68,51 90,50 112,50 135,48 158,47 180,46 202,44 225,44 248,43 270,44 292,44 315,42 338,40 360,40 382,42 405,46 428,50 450,53 472,56 495,58 518,61 540,65 562,70 585,73 608,75 630,77 652,78 675,81 698,85 720,85 742,89 765,96 788,100 810,103 832,106 855,108 878,110 900,112 922,115 945,117 968,119 990,122 1012,128 1035,133 1058,139 1080,145 1102,152 1125,162 1148,171 1170,178 1192,185 1215,192 1238,200 1260,208 1282,216 1305,222 1328,227 1350,229 1372,230 1395,230 1418,229 1440,229";
+const bands = [
+  ["var(--ink)", 62],
+  ["var(--pink)", 50],
+  ["var(--ink)", 40],
+  ["var(--orange)", 32],
+  ["var(--ink)", 23],
+  ["var(--yellow)", 16],
+  ["var(--ink)", 8],
+] as const;
+---
+
+<section id="inicio">
+  <div class="art">
+    <img src={art} alt="Poray" width="1600" height="760" fetchpriority="high" />
+    <svg aria-hidden="true" viewBox="0 0 1440 250" preserveAspectRatio="none">
+      {
+        bands.map(([color, width]) => (
+          <polyline
+            points={profile}
+            fill="none"
+            stroke={color}
+            stroke-width={width}
+            stroke-linejoin="round"
+            vector-effect="non-scaling-stroke"
+          />
+        ))
+      }
+      <polygon points={`-10,250 -10,56 ${profile} 1450,229 1450,250`} fill="var(--ink)"></polygon>
+    </svg>
+  </div>
+  <div class="wrap content">
+    <div class="text">
+      <h1>¡Por ahí es!</h1>
+      <p class="lead">
+        Con Poray creas tu ruta, la pasas con un enlace y cualquiera la sigue sin señal, a pie o en
+        vehículo. También por caminos que no salen en otros mapas.
+      </p>
+      <div class="actions">
+        <a class="button" href="#beta">Quiero probar la beta</a>
+        <a class="link news" href="#beta" data-signup-kind="news">Solo quiero novedades</a>
+      </div>
+      <p class="status">
+        La app está en desarrollo para Android y iPhone. La primera prueba será en Cusco, prevista
+        para abril de 2027.
+      </p>
+    </div>
+    <div class="screen">
+      <Phone
+        screen={vehicle}
+        alt="Pantalla ilustrada: un carrito chicha sigue la ruta rosada hasta Moray"
+        priority
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .art {
+    position: relative;
+    height: clamp(284px, 39vw, 640px);
+    overflow: hidden;
+  }
+
+  .art img {
+    position: absolute;
+    top: 0;
+    /* On narrow screens the art is wider than the page: keep the wordmark centred. */
+    left: min(0px, calc((100% - 640px) * 0.276));
+    width: max(100%, 640px);
+    max-width: none;
+  }
+
+  .art svg {
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    width: 100%;
+    height: clamp(92px, 12vw, 190px);
+    overflow: visible;
+  }
+
+  .content {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 40px clamp(32px, 6vw, 88px);
+    padding-bottom: clamp(64px, 7vw, 104px);
+  }
+
+  .text {
+    flex: 999 1 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    min-width: 0;
+    padding-top: 18px;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(3.625rem, 8.6vw, 7.75rem);
+    line-height: 1;
+    color: var(--yellow);
+    text-shadow: 4px 4px 0 var(--pink);
+  }
+
+  .lead {
+    max-width: 34em;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 28px;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 58px;
+    padding: 12px 28px;
+    border-radius: 8px;
+    background: var(--yellow);
+    box-shadow: 5px 5px 0 var(--pink);
+    color: var(--ink);
+    font-size: 1.1875rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .news {
+    min-height: 48px;
+    font-weight: 700;
+  }
+
+  .status {
+    max-width: 32em;
+    font-size: 1rem;
+    color: var(--muted);
+  }
+
+  .screen {
+    flex: 1 1 290px;
+    display: flex;
+    justify-content: center;
+    max-width: 320px;
+    margin-inline: auto;
+  }
+
+  @media (min-width: 920px) {
+    .text {
+      margin-top: -84px;
+    }
+
+    .screen {
+      margin-top: -190px;
+    }
+  }
+</style>

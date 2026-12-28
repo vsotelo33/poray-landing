@@ -1,0 +1,77 @@
+---
+import create from "../assets/screens/create.jpg";
+import offRoute from "../assets/screens/off-route.jpg";
+import share from "../assets/screens/share.jpg";
+import Phone from "./Phone.astro";
+
+const steps = [
+  {
+    title: "Créala",
+    text: "Graba tu recorrido con el GPS, marca puntos en el mapa o dibuja a mano donde no hay camino. También puedes traer tus archivos GPX.",
+    screen: create,
+    alt: "Pantalla ilustrada para crear una ruta tocando puntos en el mapa",
+    color: "var(--green)",
+  },
+  {
+    title: "Pásala",
+    text: "Manda el enlace por WhatsApp o ponlo en tus redes. Sale con tu nombre, y quien no tenga la app ve una vista previa.",
+    screen: share,
+    alt: "Pantalla ilustrada para compartir el enlace de una ruta",
+    color: "var(--orange)",
+  },
+  {
+    title: "Síguela",
+    text: "Quien la recibe la descarga y la sigue gratis, sin crear cuenta. El celular le avisa si se sale del camino.",
+    screen: offRoute,
+    alt: "Pantalla ilustrada que avisa que saliste de la ruta y hacia dónde volver",
+    color: "var(--pink-light)",
+  },
+];
+---
+
+<section id="como">
+  <div class="wrap section stack">
+    <h2 class="title">Créala, pásala, síguela</h2>
+    <ol>
+      {
+        steps.map(({ title, text, screen, alt, color }, index) => (
+          <li>
+            <h3 style={`color: ${color}`}>
+              {index + 1}. {title}
+            </h3>
+            <p>{text}</p>
+            <div class="screen">
+              <Phone screen={screen} alt={alt} color={color} />
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 64px clamp(28px, 4vw, 56px);
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 2.375rem;
+    line-height: 1.1;
+  }
+
+  .screen {
+    margin-top: auto;
+    padding-top: 16px;
+  }
+</style>

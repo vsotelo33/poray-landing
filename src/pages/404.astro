@@ -1,0 +1,16 @@
+---
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import Base from "../layouts/Base.astro";
+import { href } from "../lib/url";
+---
+
+<Base title="Página no encontrada | Poray" description="Esta página de Poray no existe." noindex>
+  <Header />
+  <main class="wrap section stack">
+    <h1 class="title">¡Por ahí no es!</h1>
+    <p class="lead">Esta página no existe o cambió de lugar.</p>
+    <p><a class="link" href={href("/")}>Volver al inicio</a></p>
+  </main>
+  <Footer />
+</Base>

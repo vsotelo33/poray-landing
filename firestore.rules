@@ -1,0 +1,41 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The website can only add sign-ups. Reading, editing and deleting them is
+    // possible only from the Firebase console.
+    match /signups/{id} {
+      allow create: if isValidSignup(request.resource.data);
+    }
+
+    function isValidSignup(data) {
+      return data.keys().hasOnly(['kind', 'email', 'platform', 'mode', 'region',
+                                  'hasRoutes', 'betaConsent', 'newsConsent', 'createdAt'])
+        && data.createdAt == request.time
+        && data.email is string
+        && data.email.size() <= 254
+        && data.email.matches('[^@\\s]+@[^@\\s]+[.][^@\\s]+')
+        && (isBeta(data) || isNews(data));
+    }
+
+    function isBeta(data) {
+      return data.kind == 'beta'
+        && data.platform in ['android', 'ios']
+        && isConsent(data.betaConsent)
+        && data.hasRoutes is bool
+        && (!('newsConsent' in data) || isConsent(data.newsConsent))
+        && (!('mode' in data) || data.mode in ['foot', 'motorcycle', 'car', 'offroad', 'bicycle'])
+        && (!('region' in data) || (data.region is string && data.region.size() <= 60));
+    }
+
+    function isNews(data) {
+      return data.kind == 'news'
+        && data.keys().hasOnly(['kind', 'email', 'newsConsent', 'createdAt'])
+        && isConsent(data.newsConsent);
+    }
+
+    function isConsent(text) {
+      return text is string && text.size() > 0 && text.size() <= 400;
+    }
+  }
+}

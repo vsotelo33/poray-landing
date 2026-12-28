@@ -1,0 +1,93 @@
+---
+import recording from "../assets/screens/recording.jpg";
+import trail from "../assets/screens/trail.jpg";
+import Phone from "./Phone.astro";
+
+const features = [
+  ["A pie", "Te avisa con sonido si te sales, te anuncia los puntos clave y te muestra cómo volver por donde viniste."],
+  ["En vehículo", "Voz en español en cada giro, ruta nueva si te desvías y hora de llegada estimada, sin contar el tráfico."],
+  ["Mientras grabas", "Tu recorrido se guarda aunque la pantalla esté apagada. Se publica cuando tú quieras y vuelva la conexión."],
+];
+---
+
+<section id="sin-senal" class="on-color">
+  <div class="wrap section columns">
+    <div class="text">
+      <h2 class="title">Se fue la señal. Tu ruta sigue.</h2>
+      <p class="lead strong">
+        Antes de salir guardas la ruta con su mapa y su relieve. Después el celular hace todo solo,
+        hasta en modo avión.
+      </p>
+      <dl>
+        {
+          features.map(([name, text]) => (
+            <div>
+              <dt>{name}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+    <div class="screens">
+      <Phone screen={recording} alt="Pantalla ilustrada de grabación a pie con el aviso: sin señal, no pasa nada" />
+      <Phone screen={trail} alt="Pantalla ilustrada: sigue el sendero, con la distancia que falta y el perfil de altura" />
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    background: var(--pink);
+    color: var(--ink);
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  /* Wins over the plain black title used on colored sections. */
+  h2.title {
+    color: var(--yellow);
+    line-height: 1.12;
+    -webkit-text-stroke: 10px var(--ink);
+    paint-order: stroke fill;
+  }
+
+  dl {
+    display: grid;
+    gap: 22px;
+  }
+
+  dl div {
+    display: grid;
+    gap: 6px;
+    padding-top: 14px;
+    border-top: 3px solid var(--ink);
+  }
+
+  dt {
+    font-size: 1.3125rem;
+    font-weight: 800;
+  }
+
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(14px, 2vw, 28px);
+  }
+
+  .screens > :global(:last-child) {
+    margin-top: 64px;
+  }
+</style>

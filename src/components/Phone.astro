@@ -1,0 +1,41 @@
+---
+import type { ImageMetadata } from "astro";
+import { Picture } from "astro:assets";
+
+interface Props {
+  screen: ImageMetadata;
+  alt: string;
+  color?: string;
+  priority?: boolean;
+}
+
+const { screen, alt, color = "var(--yellow)", priority = false } = Astro.props;
+---
+
+<div class="phone" style={`--frame: ${color}`}>
+  <Picture
+    src={screen}
+    alt={alt}
+    widths={[292, 584, 780]}
+    sizes="292px"
+    formats={["avif", "webp"]}
+    loading={priority ? "eager" : "lazy"}
+    fetchpriority={priority ? "high" : "auto"}
+  />
+</div>
+
+<style>
+  .phone {
+    max-width: 310px;
+    overflow: hidden;
+    border: 9px solid var(--ink);
+    border-radius: 42px;
+    outline: 3px solid var(--frame);
+    background: var(--ink);
+  }
+
+  .phone :global(img) {
+    width: 100%;
+    border-radius: 33px;
+  }
+</style>

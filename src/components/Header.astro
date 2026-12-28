@@ -1,0 +1,73 @@
+---
+import logo from "../assets/brand/logo.svg?url";
+import { href } from "../lib/url";
+
+const home = href("/");
+const links = [
+  ["#como", "Cómo funciona"],
+  ["#sin-senal", "Sin señal"],
+  ["#seguridad", "Seguridad"],
+  ["#preguntas", "Preguntas"],
+];
+---
+
+<header>
+  <div class="wrap bar">
+    <a href={home} class="logo" aria-label="Poray, inicio">
+      <img src={logo} alt="" width="104" height="53" />
+    </a>
+    <nav aria-label="Secciones">
+      {links.map(([hash, label]) => <a class="link" href={home + hash}>{label}</a>)}
+    </nav>
+    <a class="cta" href={`${home}#beta`}>Entrar a la beta</a>
+  </div>
+</header>
+
+<style>
+  header {
+    border-bottom: 3px solid var(--green);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 76px;
+  }
+
+  .logo {
+    padding-block: 8px;
+  }
+
+  nav {
+    display: none;
+    gap: 30px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  nav .link {
+    text-decoration: none;
+  }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 18px;
+    border-radius: 8px;
+    background: var(--green);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 860px) {
+    nav {
+      display: flex;
+    }
+  }
+</style>

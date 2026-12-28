@@ -1,0 +1,73 @@
+---
+const questions = [
+  [
+    "¿Qué es Poray?",
+    "Poray es una app peruana para crear rutas, compartirlas con un enlace y seguirlas sin conexión, a pie o en vehículo. Se llama así porque suena a «por ahí».",
+  ],
+  [
+    "¿Funciona sin internet?",
+    "Sí. Descargas la ruta con su mapa antes de salir, y desde ahí la guía, los avisos y la grabación funcionan en el celular, sin señal.",
+  ],
+  [
+    "¿Cuánto cuesta?",
+    "Crear, compartir y seguir rutas es gratis. En el plan gratis puedes tener guardadas hasta 5 rutas de otras personas a la vez. Después del lanzamiento habrá un plan Plus para guardar sin límite y descargar regiones completas. La guía por voz y los avisos de seguridad no se cobran.",
+  ],
+  [
+    "¿Cuándo sale?",
+    "La beta está prevista para abril de 2027, con un grupo pequeño en Cusco. El lanzamiento abierto está previsto para junio de 2027. Si te registras, te avisamos.",
+  ],
+  [
+    "¿Solo sirve en Cusco?",
+    "Empezamos en Cusco porque ahí revisaremos las primeras rutas. Las demás regiones se abren después, y lo que nos cuentes en el registro ayuda a decidir cuál sigue.",
+  ],
+  ["¿En qué celulares funciona?", "Poray se está haciendo para Android y iPhone."],
+];
+---
+
+<section id="preguntas">
+  <div class="wrap section stack">
+    <h2 class="title">Preguntas</h2>
+    <div class="list">
+      {
+        questions.map(([question, answer], index) => (
+          <details open={index === 0}>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    border-top: 3px solid var(--green);
+  }
+
+  .list {
+    border-bottom: 2px solid var(--line);
+  }
+
+  details {
+    border-top: 2px solid var(--line);
+  }
+
+  summary {
+    padding-block: 20px;
+    font-size: 1.3125rem;
+    font-weight: 700;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+
+  summary::marker {
+    color: var(--pink);
+  }
+
+  p {
+    max-width: 44em;
+    padding-bottom: 24px;
+    color: #e4e4ea;
+  }
+</style>

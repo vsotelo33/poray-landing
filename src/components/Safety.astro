@@ -1,0 +1,71 @@
+---
+const states = [
+  ["Grabada", "Su autor la recorrió con GPS. Sale con aviso de que falta confirmarla.", "var(--yellow)"],
+  ["Confirmada", "Tres personas distintas la completaron en los últimos 12 meses.", "var(--green)"],
+  ["Cerrada", "Hay un cierre oficial o un peligro revisado. Se ve la alerta y no se puede iniciar.", "var(--pink-light)"],
+];
+---
+
+<section id="seguridad">
+  <div class="wrap section columns">
+    <div class="text">
+      <h2 class="title">Sabes si alguien pasó, y cuándo</h2>
+      <p>
+        Cada ruta muestra su estado y la fecha en que alguien la recorrió por última vez. Si no hay
+        reportes, Poray lo dice y no supone que se puede pasar.
+      </p>
+      <p class="note">
+        Un camino cambia con la lluvia. Poray te ayuda a decidir, pero no reemplaza tu criterio ni a
+        un guía local.
+      </p>
+    </div>
+    <dl>
+      {
+        states.map(([name, text, color]) => (
+          <div>
+            <dt style={`color: ${color}`}>{name}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+    gap: 56px clamp(32px, 6vw, 88px);
+    align-items: start;
+  }
+
+  .text {
+    display: grid;
+    gap: 24px;
+    font-size: 1.25rem;
+  }
+
+  .note {
+    font-size: 1.125rem;
+    color: var(--muted);
+  }
+
+  dl {
+    border-bottom: 2px solid var(--line);
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 8px 32px;
+    padding-block: 24px;
+    border-top: 2px solid var(--line);
+  }
+
+  dt {
+    font-family: var(--display);
+    font-size: 1.875rem;
+    line-height: 1.15;
+  }
+</style>

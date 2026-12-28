@@ -1,0 +1,421 @@
+---
+import { CONTACT, LEGAL } from "../config/site";
+import { CONSENT, MODES, PLATFORMS } from "../lib/signup";
+import { href } from "../lib/url";
+
+const privacy = href("privacidad/");
+const [betaConsentText] = CONSENT.beta.split("Política de privacidad");
+---
+
+<signup-form>
+  <noscript>
+    <p>
+      Para registrarte desde aquí, activa JavaScript. También puedes escribirnos a{" "}
+      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
+    </p>
+  </noscript>
+
+  <form novalidate>
+    <fieldset class="kinds">
+      <legend>¿Qué quieres?</legend>
+      <div>
+        <label>
+          <input type="radio" name="kind" value="beta" checked />
+          <span><strong>Probar la beta</strong> Usar la app antes del lanzamiento</span>
+        </label>
+        <label>
+          <input type="radio" name="kind" value="news" />
+          <span><strong>Solo novedades</strong> Un correo cuando haya algo nuevo</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="email">Correo <span class="required" aria-hidden="true">*</span></label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        required
+        maxlength="254"
+        autocomplete="email"
+        placeholder="tucorreo@ejemplo.com"
+        aria-describedby="email-error"
+      />
+      <p class="error" id="email-error" data-error="email"></p>
+    </div>
+
+    <div class="group" data-only="beta">
+      <div class="field">
+        <label for="platform">Tu celular <span class="required" aria-hidden="true">*</span></label>
+        <select id="platform" name="platform" required aria-describedby="platform-error">
+          <option value="">Elige uno</option>
+          {Object.entries(PLATFORMS).map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
+        <p class="error" id="platform-error" data-error="platform"></p>
+      </div>
+      <div class="pair">
+        <div class="field">
+          <label for="mode">Cómo sales más <small>(opcional)</small></label>
+          <select id="mode" name="mode">
+            <option value="">Sin responder</option>
+            {Object.entries(MODES).map(([value, label]) => <option value={value}>{label}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="region">Tu región <small>(opcional)</small></label>
+          <input id="region" name="region" type="text" maxlength="60" autocomplete="address-level1" placeholder="Cusco" />
+        </div>
+      </div>
+      <label class="check">
+        <input type="checkbox" name="hasRoutes" />
+        <span>Tengo rutas propias y me gustaría publicarlas.</span>
+      </label>
+      <div class="consents">
+        <label class="check">
+          <input type="checkbox" name="betaConsent" required aria-describedby="beta-consent-error" />
+          <span>
+            {betaConsentText}<a href={privacy} target="_blank">Política de privacidad</a>.
+            <span class="required" aria-hidden="true">*</span>
+          </span>
+        </label>
+        <p class="error" id="beta-consent-error" data-error="consent"></p>
+        <label class="check">
+          <input type="checkbox" name="newsConsent" />
+          <span>{CONSENT.news} <small>(opcional)</small></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="group consents" data-only="news" hidden>
+      <label class="check">
+        <input type="checkbox" name="newsOnlyConsent" required aria-describedby="news-consent-error" />
+        <span>{CONSENT.news} <span class="required" aria-hidden="true">*</span></span>
+      </label>
+      <p class="error" id="news-consent-error" data-error="consent"></p>
+    </div>
+
+    <!-- Invisible to people. Only bots fill it in. -->
+    <div class="trap" aria-hidden="true">
+      <label>No llenes este campo <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+    </div>
+
+    <button type="submit">Quiero probar la beta</button>
+    <p class="error" role="alert" data-error="form"></p>
+
+    <p class="notice">
+      {LEGAL.controllerName} guardará tus datos para lo que elijas arriba. Los campos con * son
+      obligatorios: sin ellos no podemos inscribirte. Puedes pedir ver, corregir o borrar tus datos
+      en <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>. Más detalles en la{" "}
+      <a href={privacy} target="_blank">Política de privacidad</a>.
+    </p>
+  </form>
+
+  <div class="done" tabindex="-1" hidden>
+    <h3>¡Ya estás en la lista!</h3>
+    <p data-message></p>
+    <button type="button" data-again>Registrar otro correo</button>
+  </div>
+</signup-form>
+
+<script>
+  import { FIREBASE } from "../config/site";
+  import { saveSignup } from "../lib/firestore";
+  import { parseSignup, type FieldErrors, type SignupKind } from "../lib/signup";
+
+  const COPY = {
+    beta: {
+      button: "Quiero probar la beta",
+      done: (email: string) => `Cuando abramos la beta te escribiremos a ${email}. Si ese correo está mal escrito, regístrate otra vez.`,
+    },
+    news: {
+      button: "Quiero recibir novedades",
+      done: (email: string) => `Te escribiremos a ${email} cuando haya algo nuevo. Si ese correo está mal escrito, regístrate otra vez.`,
+    },
+  };
+
+  class SignupFormElement extends HTMLElement {
+    #form = this.querySelector("form")!;
+    #submit = this.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    #done = this.querySelector<HTMLElement>(".done")!;
+
+    connectedCallback() {
+      this.#form.addEventListener("change", () => this.#showKind());
+      this.#form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        void this.#send();
+      });
+      this.querySelector("[data-again]")!.addEventListener("click", () => this.#restart());
+      for (const link of document.querySelectorAll<HTMLElement>("[data-signup-kind]")) {
+        link.addEventListener("click", () => this.#choose(link.dataset.signupKind as SignupKind));
+      }
+      // The browser may restore a previous choice when going back to the page.
+      this.#showKind();
+    }
+
+    get #kind(): SignupKind {
+      return new FormData(this.#form).get("kind") === "news" ? "news" : "beta";
+    }
+
+    #choose(kind: SignupKind) {
+      if (!this.#done.hidden) this.#restart();
+      this.#form.querySelector<HTMLInputElement>(`[name=kind][value=${kind}]`)!.checked = true;
+      this.#showKind();
+    }
+
+    #showKind() {
+      const kind = this.#kind;
+      for (const group of this.#form.querySelectorAll<HTMLElement>("[data-only]")) {
+        group.hidden = group.dataset.only !== kind;
+      }
+      this.#submit.textContent = COPY[kind].button;
+    }
+
+    #showErrors(errors: FieldErrors & { form?: string }) {
+      for (const slot of this.#form.querySelectorAll<HTMLElement>("[data-error]")) {
+        slot.textContent = errors[slot.dataset.error as keyof typeof errors] ?? "";
+        const field = slot.id && this.#form.querySelector(`[aria-describedby="${slot.id}"]`);
+        if (field) field.setAttribute("aria-invalid", String(slot.textContent !== ""));
+      }
+      const invalid = [...this.#form.querySelectorAll<HTMLElement>("[aria-invalid=true]")];
+      invalid.find((field) => field.offsetParent !== null)?.focus();
+    }
+
+    async #send() {
+      const data = new FormData(this.#form);
+      const result = parseSignup(data);
+      this.#showErrors(result.ok ? {} : result.errors);
+      if (!result.ok) return;
+
+      this.#submit.disabled = true;
+      this.#submit.textContent = "Enviando…";
+      try {
+        if (!data.get("website")) await saveSignup(FIREBASE, result.signup);
+        this.#finish(COPY[result.signup.kind].done(result.signup.email));
+      } catch {
+        this.#showErrors({ form: "No pudimos guardar tu registro. Revisa tu conexión e inténtalo otra vez." });
+      } finally {
+        this.#submit.disabled = false;
+        this.#showKind();
+      }
+    }
+
+    #finish(message: string) {
+      this.querySelector("[data-message]")!.textContent = message;
+      this.#form.hidden = true;
+      this.#done.hidden = false;
+      this.#done.focus();
+    }
+
+    #restart() {
+      this.#form.reset();
+      this.#showErrors({});
+      this.#showKind();
+      this.#done.hidden = true;
+      this.#form.hidden = false;
+    }
+  }
+
+  customElements.define("signup-form", SignupFormElement);
+</script>
+
+<style>
+  form,
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend,
+  .field label {
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+
+  legend {
+    padding: 0 0 10px;
+  }
+
+  small {
+    font-size: inherit;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .required {
+    color: var(--yellow);
+  }
+
+  .kinds div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .kinds label {
+    flex: 1 1 210px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 2px solid #6b6b78;
+    border-radius: 8px;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .kinds strong {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 1.125rem;
+    color: var(--white);
+  }
+
+  input[type="radio"],
+  input[type="checkbox"] {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    accent-color: var(--green);
+  }
+
+  .field {
+    display: grid;
+    gap: 7px;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 14px;
+    border: 2px solid var(--white);
+    border-radius: 6px;
+    background: var(--white);
+    color: var(--ink);
+    font: 500 1.125rem var(--body);
+  }
+
+  .field ::placeholder {
+    color: #6b6b78;
+    opacity: 1;
+  }
+
+  [aria-invalid="true"] {
+    outline: 3px solid var(--yellow);
+    outline-offset: 2px;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 22px;
+    align-items: end;
+  }
+
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding-block: 6px;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    cursor: pointer;
+  }
+
+  .consents {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 2px solid var(--line);
+  }
+
+  .error {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--yellow);
+  }
+
+  .error:empty {
+    display: none;
+  }
+
+  .trap {
+    position: absolute;
+    left: -9999px;
+  }
+
+  button {
+    min-height: 60px;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--green);
+    color: var(--ink);
+    font: 800 1.25rem var(--body);
+    cursor: pointer;
+  }
+
+  button:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+
+  a {
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .notice {
+    font-size: 1rem;
+    color: var(--muted);
+  }
+
+  .done {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 18px;
+    min-height: 420px;
+    font-size: 1.25rem;
+    outline: none;
+  }
+
+  .done p {
+    overflow-wrap: anywhere;
+  }
+
+  .done h3 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 3rem;
+    line-height: 1.1;
+    color: var(--yellow);
+  }
+
+  .done button {
+    min-height: 48px;
+    border: 2px solid var(--white);
+    background: transparent;
+    color: var(--white);
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+</style>

@@ -1,0 +1,77 @@
+---
+import { SIGNUPS_OPEN } from "../config/site";
+import SignupForm from "./SignupForm.astro";
+---
+
+<section id="beta" class="on-color">
+  <div class="wrap section columns">
+    <div class="text">
+      <h2 class="title">Entra a la beta</h2>
+      <p class="lead strong">
+        Buscamos gente que salga a la ruta en Cusco, a pie o en vehículo, para probar Poray antes
+        que nadie y decirnos qué falla.
+      </p>
+      <p class="lead strong">
+        ¿Tienes rutas propias? Mejor todavía. Queremos que las primeras lleven el nombre de quien
+        las conoce.
+      </p>
+    </div>
+    <div class="card">
+      {
+        SIGNUPS_OPEN ? (
+          <SignupForm />
+        ) : (
+          <div class="soon">
+            <h3>El registro abre muy pronto</h3>
+            <p>Aquí podrás dejar tu correo para probar la beta o recibir novedades.</p>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    background: linear-gradient(180deg, var(--yellow) 0%, var(--orange) 52%, var(--pink) 100%);
+    color: var(--ink);
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+    gap: 48px clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+
+  .text {
+    display: grid;
+    gap: 24px;
+  }
+
+  .title {
+    font-size: clamp(2.875rem, 7vw, 6rem);
+  }
+
+  .card {
+    padding: clamp(22px, 3.4vw, 44px);
+    border-radius: 12px;
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .soon {
+    display: grid;
+    gap: 18px;
+    padding-block: 24px;
+    font-size: 1.25rem;
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 2.5rem;
+    line-height: 1.1;
+    color: var(--yellow);
+  }
+</style>

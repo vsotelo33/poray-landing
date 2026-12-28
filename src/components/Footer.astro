@@ -1,0 +1,54 @@
+---
+import logo from "../assets/brand/logo.svg?url";
+import { CONTACT } from "../config/site";
+import { href } from "../lib/url";
+---
+
+<footer>
+  <div class="wrap row">
+    <img src={logo} alt="Poray" width="150" height="76" loading="lazy" />
+    <nav aria-label="Legal y contacto">
+      <a class="link" href={href("privacidad/")}>Política de privacidad</a>
+      {CONTACT.email && <a class="link" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>}
+      {CONTACT.social.map(({ label, url }) => <a class="link" href={url} rel="me">{label}</a>)}
+    </nav>
+    <p>
+      Hecho en Perú. Mapas con datos de ©{" "}
+      <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>. Las
+      pantallas son ilustraciones con rutas de ejemplo; la app puede verse distinta.
+    </p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: 3px solid var(--pink);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px 56px;
+    padding-block: 48px;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 28px;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  p {
+    flex: 1 1 100%;
+    font-size: 1rem;
+    color: var(--muted);
+  }
+
+  p a {
+    color: inherit;
+  }
+</style>
