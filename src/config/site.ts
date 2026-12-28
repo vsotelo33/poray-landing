@@ -21,9 +21,8 @@ export const CONTACT = {
 export const LEGAL = {
   controllerName: "LINK FAST S.A.",
   controllerAddress: "Calle Rey de Bahamonde 116, Urb. Vista Alegre, Santiago de Surco, Lima",
-  /** Who sends the emails, e.g. "Google (Gmail)", and the country of its servers. */
-  emailProvider: "",
-  emailProviderCountry: "",
+  /** Country of the mail server the controller writes from. */
+  emailServerCountry: "Perú",
   /** Country of the Firestore location, e.g. "Chile" for southamerica-west1. */
   databaseCountry: "",
   /** Last change to the privacy policy, as YYYY-MM-DD. */
