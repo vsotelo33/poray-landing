@@ -10,7 +10,7 @@ export const SITE = {
 
 /** Public contact details. Empty values are hidden from the page. */
 export const CONTACT = {
-  email: "",
+  email: "privacidad@poray.app",
   social: [] as { label: string; url: string }[],
 };
 
