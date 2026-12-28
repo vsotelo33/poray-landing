@@ -24,9 +24,9 @@ export const LEGAL = {
   /** Country of the mail server the controller writes from. */
   emailServerCountry: "Perú",
   /** Country of the Firestore location, e.g. "Chile" for southamerica-west1. */
-  databaseCountry: "",
+  databaseCountry: "Estados Unidos",
   /** Last change to the privacy policy, as YYYY-MM-DD. */
-  policyUpdated: "",
+  policyUpdated: "2026-12-28",
 };
 
 /**
@@ -38,8 +38,14 @@ export const FIREBASE = {
   apiKey: "AIzaSyD5WzjJMz_Glks7Z0daiBmUb2PSasuzzO4",
 };
 
+/**
+ * Turn on once "Interesados en Poray" is filed with the national data protection
+ * registry and the controller approves opening the form.
+ */
+const DATA_BANK_REGISTERED: boolean = false;
+
 /** The form only opens when the law and the database are both covered. */
-export const SIGNUPS_OPEN = [
+export const SIGNUPS_OPEN = DATA_BANK_REGISTERED && [
   CONTACT.email,
   ...Object.values(LEGAL),
   ...Object.values(FIREBASE),

@@ -29,7 +29,8 @@ npm run build       # static site in dist/
 
 ## Opening the sign-up form
 
-The form shows "El registro abre muy pronto" until every value in `src/config/site.ts` is set,
+The form shows "El registro abre muy pronto" until every value in `src/config/site.ts` is set
+and `DATA_BANK_REGISTERED` is `true`,
 because Peruvian law requires naming who is responsible for the data.
 
 1. Create a project in the [Firebase console](https://console.firebase.google.com) on the free
