@@ -35,8 +35,8 @@ export const LEGAL = {
  * design: access is controlled by firestore.rules, not by keeping them secret.
  */
 export const FIREBASE = {
-  projectId: "",
-  apiKey: "",
+  projectId: "poray-application",
+  apiKey: "AIzaSyD5WzjJMz_Glks7Z0daiBmUb2PSasuzzO4",
 };
 
 /** The form only opens when the law and the database are both covered. */
