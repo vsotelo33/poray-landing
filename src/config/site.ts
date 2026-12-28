@@ -19,8 +19,8 @@ export const CONTACT = {
  * The sign-up form stays closed until every value here is set.
  */
 export const LEGAL = {
-  controllerName: "",
-  controllerAddress: "",
+  controllerName: "LINK FAST S.A.",
+  controllerAddress: "Calle Rey de Bahamonde 116, Urb. Vista Alegre, Santiago de Surco, Lima",
   /** Who sends the emails, e.g. "Google (Gmail)", and the country of its servers. */
   emailProvider: "",
   emailProviderCountry: "",
