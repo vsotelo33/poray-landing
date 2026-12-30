@@ -42,7 +42,7 @@ export const FIREBASE = {
  * Turn on once "Interesados en Poray" is filed with the national data protection
  * registry and the controller approves opening the form.
  */
-const DATA_BANK_REGISTERED: boolean = false;
+const DATA_BANK_REGISTERED: boolean = true;
 
 /** The form only opens when the law and the database are both covered. */
 export const SIGNUPS_OPEN = DATA_BANK_REGISTERED && [
