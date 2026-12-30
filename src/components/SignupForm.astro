@@ -141,6 +141,7 @@ const [betaConsentText] = CONSENT.beta.split("Política de privacidad");
 
     connectedCallback() {
       this.#form.addEventListener("change", () => this.#showKind());
+      this.#form.addEventListener("input", ({ target }) => this.#clearError(target as HTMLElement));
       this.#form.addEventListener("submit", (event) => {
         event.preventDefault();
         void this.#send();
@@ -179,6 +180,13 @@ const [betaConsentText] = CONSENT.beta.split("Política de privacidad");
       }
       const invalid = [...this.#form.querySelectorAll<HTMLElement>("[aria-invalid=true]")];
       invalid.find((field) => field.offsetParent !== null)?.focus();
+    }
+
+    /** An error stops being true as soon as the person edits that field. */
+    #clearError(field: HTMLElement) {
+      if (field.getAttribute("aria-invalid") !== "true") return;
+      field.setAttribute("aria-invalid", "false");
+      document.getElementById(field.getAttribute("aria-describedby")!)!.textContent = "";
     }
 
     async #send() {
