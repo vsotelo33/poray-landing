@@ -20,6 +20,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* The sticky header: 76px bar and 3px line. */
+  scroll-padding-top: calc(79px + env(safe-area-inset-top, 0px));
   -webkit-text-size-adjust: 100%;
 }
 
@@ -81,7 +83,9 @@ select:focus-visible {
 .wrap {
   max-width: 1240px;
   margin-inline: auto;
-  padding-inline: clamp(20px, 5vw, 64px);
+  padding-inline:
+    max(clamp(20px, 5vw, 64px), env(safe-area-inset-left, 0px))
+    max(clamp(20px, 5vw, 64px), env(safe-area-inset-right, 0px));
 }
 
 .section {
@@ -135,6 +139,12 @@ select:focus-visible {
 .link:hover {
   color: var(--yellow);
   text-decoration-color: var(--yellow);
+}
+
+@media (max-height: 480px) {
+  html {
+    scroll-padding-top: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

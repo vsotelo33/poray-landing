@@ -25,7 +25,13 @@ const links = [
 </header>
 
 <style>
+  /* Some phone browsers draw the page behind the status bar: the padding keeps the bar clear of it. */
   header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: var(--ink);
     border-bottom: 3px solid var(--green);
   }
 
@@ -68,6 +74,13 @@ const links = [
     font-weight: 800;
     text-decoration: none;
     white-space: nowrap;
+  }
+
+  /* A phone on its side has no height to spare. */
+  @media (max-height: 480px) {
+    header {
+      position: static;
+    }
   }
 
   @media (min-width: 860px) {
