@@ -21,7 +21,7 @@ npm run build       # static site in dist/
 | Path | Contents |
 | --- | --- |
 | `src/config/site.ts` | Everything to fill in: contact, legal details and Firebase settings |
-| `src/lib/motion.ts` | Entrances and the combi. Transform and opacity only, off for reduced motion |
+| `src/lib/motion.ts` | Entrances, the combi and the route that draws itself. Off for reduced motion |
 | `emails/` | Welcome emails sent by the backend. Edit `build.mjs` and run `node emails/build.mjs` |
 | `design/` | Vector sources of the PNGs in `src/assets/brand`. The page uses the PNGs: phones redrew the vector rings on every scroll |
 | `src/components/` | One file per section of the page |

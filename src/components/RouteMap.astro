@@ -1,0 +1,109 @@
+---
+/** Map whose route draws itself, with a walker on it. motion.ts plays it when it comes into view. */
+import { Picture } from "astro:assets";
+import base from "../assets/screens/route-base.png";
+
+interface Props {
+  alt: string;
+}
+
+const { alt } = Astro.props;
+
+// Taucca to Lamay, in the map's own box.
+const route =
+  "M147.3 240.0L140.3 230.7L145.4 224.6L151.1 222.2L151.7 217.6L154.0 214.9L156.0 202.5L161.8 199.4L164.5 199.8L166.5 198.1L177.2 183.6L181.1 173.6L188.9 165.6L192.3 160.8L195.1 159.5L197.1 155.8L196.7 153.1L200.4 148.7L201.0 144.9L203.9 139.7L205.3 133.3L213.9 121.8L213.1 118.5L206.3 116.9L205.4 113.2L202.2 111.0L206.5 110.2L208.9 111.2L208.6 112.2L208.9 112.5L210.8 110.5L211.0 111.3L211.6 110.5L221.0 111.7L220.6 110.9L223.5 112.3L224.4 107.5L226.3 110.3L227.3 110.3L232.8 106.4L234.9 108.2L240.8 110.6L249.7 105.7L249.4 105.0";
+const strokes = [
+  ["var(--ink)", 18],
+  ["var(--yellow)", 14],
+  ["var(--ink)", 11],
+  ["var(--pink)", 8],
+] as const;
+const places = [
+  { name: "Taucca", x: 147.3, y: 240.0, label: [22, 16], ring: "var(--green)", dot: "var(--yellow)" },
+  { name: "Lamay", x: 249.4, y: 105.0, label: [18, -14], ring: "var(--yellow)", dot: "var(--green)", end: true },
+];
+---
+
+<div class="map" role="img" aria-label={alt} data-route>
+  <Picture
+    src={base}
+    alt=""
+    widths={[390, 600, 780]}
+    sizes="(min-width: 900px) 520px, 100vw"
+    formats={["avif", "webp"]}
+  />
+  <svg viewBox="0 46 390 238" width="390" height="238" aria-hidden="true">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      {
+        strokes.map(([color, width]) => (
+          <path data-line d={route} pathLength="1" stroke={color} stroke-width={width} />
+        ))
+      }
+    </g>
+    {
+      places.map(({ name, x, y, label: [dx, dy], ring, dot, end }) => (
+        <g transform={`translate(${x} ${y})`}>
+          {end && <circle class="wave" data-wave r="14" fill="none" stroke="var(--green)" stroke-width="3" />}
+          <g class="pin" data-end={end}>
+            <circle r="14" fill={ring} />
+            <circle r="11.4" fill="var(--ink)" />
+            <circle r="9" fill={dot} />
+          </g>
+          <text x={dx} y={dy}>
+            {name}
+          </text>
+        </g>
+      ))
+    }
+    <g class="walker" data-walker>
+      <circle r="17" fill="var(--ink)"></circle>
+      <circle r="14.5" fill="var(--yellow)"></circle>
+      <path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7" fill="var(--ink)" transform="translate(-10.5 -10.5) scale(0.86)"></path>
+    </g>
+  </svg>
+  <span>© OpenStreetMap</span>
+</div>
+
+<style>
+  .map {
+    position: relative;
+  }
+
+  .map :global(img),
+  svg {
+    width: 100%;
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+
+  text {
+    fill: var(--white);
+    stroke: var(--ink);
+    stroke-width: 6;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  /* Only shown while they move. */
+  .wave,
+  .walker {
+    opacity: 0;
+  }
+
+  span {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+</style>

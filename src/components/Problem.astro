@@ -1,6 +1,5 @@
 ---
-import { Picture } from "astro:assets";
-import routeMap from "../assets/screens/route-map.jpg";
+import RouteMap from "./RouteMap.astro";
 
 const chat = [
   { text: "¿Cómo bajo a Huchuy Qosqo?", mine: true },
@@ -36,13 +35,7 @@ const chat = [
       <div>
         <h3>Como se pasa con Poray</h3>
         <div class="route card" data-reveal="stamp">
-          <Picture
-            src={routeMap}
-            alt="Mapa con la ruta de Taucca a Lamay marcada de inicio a fin"
-            widths={[390, 600, 1040]}
-            sizes="(min-width: 900px) 520px, 100vw"
-            formats={["avif", "webp"]}
-          />
+          <RouteMap alt="Mapa con la ruta de Taucca a Lamay marcada de inicio a fin" />
           <div class="caption">
             <p class="name">Taucca a Lamay por Huchuy Qosqo</p>
             <p class="facts">13 km a pie, baja 1,379 m</p>
@@ -107,10 +100,6 @@ const chat = [
     background: var(--ink);
     box-shadow: 8px 8px 0 var(--pink);
     color: var(--white);
-  }
-
-  .route :global(img) {
-    width: 100%;
   }
 
   .caption {

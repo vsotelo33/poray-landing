@@ -1,6 +1,6 @@
 /**
- * Page motion. Everything animates transform or opacity only, runs once and is
- * skipped for people who ask for less motion.
+ * Page motion, skipped for people who ask for less. Transform and opacity only,
+ * except the route, which redraws one small map while it is on screen.
  */
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -68,8 +68,8 @@ function driveCombi(combi: SVGSVGElement) {
 
   const steps = 40;
   const start = -0.12;
-  const duration = 4200;
-  const easing = "cubic-bezier(0.25, 0.5, 0.35, 1)";
+  const duration = 8000;
+  const easing = "cubic-bezier(0.35, 0.3, 0.45, 1)";
   combi.animate(
     Array.from({ length: steps + 1 }, (_, step) => ({
       transform: frame(start + ((stop() - start) * step) / steps),
@@ -81,7 +81,51 @@ function driveCombi(combi: SVGSVGElement) {
   }
   combi
     .querySelector(".body")!
-    .animate({ transform: ["translateY(0)", "translateY(-2.5px)", "translateY(0)"] }, { duration: 300, iterations: 15, delay: 350 });
+    .animate({ transform: ["translateY(0)", "translateY(-2.5px)", "translateY(0)"] }, { duration: 400, iterations: duration / 400, delay: 350 });
+}
+
+/** Draws the route behind the walker each time the map comes back into view. */
+function drawRoute(map: HTMLElement) {
+  const lines = map.querySelectorAll<SVGPathElement>("[data-line]");
+  const length = lines[0].getTotalLength();
+  const travel = { duration: 4500, delay: 500, easing: "cubic-bezier(0.4, 0.1, 0.5, 1)", fill: "both" } as const;
+  const arrival = travel.delay + travel.duration;
+
+  const steps = 80;
+  const walk = Array.from({ length: steps + 1 }, (_, step) => {
+    const { x, y } = lines[0].getPointAtLength((length * step) / steps);
+    return { transform: `translate(${x}px, ${y}px)` };
+  });
+
+  const walker = map.querySelector("[data-walker]")!;
+  const animations = [
+    ...[...lines].map((line) =>
+      line.animate({ strokeDasharray: ["1 1", "1 1"], strokeDashoffset: [1, 0] }, travel),
+    ),
+    walker.animate(walk, travel),
+    walker.animate({ opacity: [1, 1, 0], offset: [0, 0.96, 1] }, { duration: arrival + 250, fill: "both" }),
+    map
+      .querySelector("[data-end]")!
+      .animate({ transform: ["scale(1)", "scale(1.5)", "scale(1)"] }, { duration: 450, delay: arrival, easing: "ease-out" }),
+    map
+      .querySelector("[data-wave]")!
+      .animate({ transform: ["scale(1)", "scale(3)"], opacity: [1, 0] }, { duration: 900, delay: arrival, iterations: 2, easing: "ease-out" }),
+  ];
+  const rewind = () => {
+    for (const animation of animations) {
+      animation.pause();
+      animation.currentTime = 0;
+    }
+  };
+
+  rewind();
+  new IntersectionObserver(
+    ([{ isIntersecting, intersectionRatio }]) => {
+      if (!isIntersecting) rewind();
+      else if (intersectionRatio >= 0.6) for (const animation of animations) animation.play();
+    },
+    { threshold: [0, 0.6] },
+  ).observe(map);
 }
 
 /** Fetches the images below while the phone is idle, so they are ready before the scroll reaches them. */
@@ -93,6 +137,8 @@ function warmImages() {
 
 const combi = document.querySelector<SVGSVGElement>(".combi");
 if (combi) driveCombi(combi);
+const map = document.querySelector<HTMLElement>("[data-route]");
+if (map && !calm) drawRoute(map);
 if (!calm) reveal();
 if (document.readyState === "complete") setTimeout(warmImages, 300);
 else addEventListener("load", () => setTimeout(warmImages, 300));
