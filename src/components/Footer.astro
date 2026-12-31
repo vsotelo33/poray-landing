@@ -1,19 +1,20 @@
 ---
-import logo from "../assets/brand/logo.svg?url";
+import { Image } from "astro:assets";
+import logo from "../assets/brand/logo.png";
 import { CONTACT } from "../config/site";
 import { href } from "../lib/url";
 ---
 
 <footer>
   <div class="wrap row">
-    <img src={logo} alt="Poray" width="150" height="76" loading="lazy" />
+    <Image class="logo" src={logo} alt="Poray" width={300} />
     <nav aria-label="Legal y contacto">
       <a class="link" href={href("privacidad/")}>Política de privacidad</a>
       {CONTACT.email && <a class="link" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>}
       {CONTACT.social.map(({ label, url }) => <a class="link" href={url} rel="me">{label}</a>)}
     </nav>
     <p>
-      Hecho en Perú. Mapas con datos de ©{" "}
+      Hecho en Perú con mucha ruta encima. Mapas con datos de ©{" "}
       <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>. Las
       pantallas son ilustraciones con rutas de ejemplo; la app puede verse distinta.
     </p>
@@ -32,6 +33,10 @@ import { href } from "../lib/url";
     justify-content: space-between;
     gap: 32px 56px;
     padding-block: 48px;
+  }
+
+  .logo {
+    width: 150px;
   }
 
   nav {

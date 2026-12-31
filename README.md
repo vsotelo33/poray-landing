@@ -21,6 +21,8 @@ npm run build       # static site in dist/
 | Path | Contents |
 | --- | --- |
 | `src/config/site.ts` | Everything to fill in: contact, legal details and Firebase settings |
+| `src/lib/motion.ts` | Entrances and the combi. Transform and opacity only, off for reduced motion |
+| `design/` | Vector sources of the PNGs in `src/assets/brand`. The page uses the PNGs: phones redrew the vector rings on every scroll |
 | `src/components/` | One file per section of the page |
 | `src/pages/privacidad.astro` | Privacy policy |
 | `src/lib/signup.ts` | Form validation and consent texts |

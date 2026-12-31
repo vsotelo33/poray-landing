@@ -1,5 +1,6 @@
 ---
-import logo from "../assets/brand/logo.svg?url";
+import { Image } from "astro:assets";
+import logo from "../assets/brand/logo.png";
 import { href } from "../lib/url";
 
 const home = href("/");
@@ -14,12 +15,12 @@ const links = [
 <header>
   <div class="wrap bar">
     <a href={home} class="logo" aria-label="Poray, inicio">
-      <img src={logo} alt="" width="104" height="53" />
+      <Image src={logo} alt="" width={208} loading="eager" />
     </a>
     <nav aria-label="Secciones">
       {links.map(([hash, label]) => <a class="link" href={home + hash}>{label}</a>)}
     </nav>
-    <a class="cta" href={`${home}#beta`}>Entrar a la beta</a>
+    <a class="cta" href={`${home}#beta`}>Quiero probarla</a>
   </div>
 </header>
 
@@ -38,6 +39,10 @@ const links = [
 
   .logo {
     padding-block: 8px;
+  }
+
+  .logo img {
+    width: 104px;
   }
 
   nav {

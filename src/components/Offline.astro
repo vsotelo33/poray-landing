@@ -4,19 +4,24 @@ import trail from "../assets/screens/trail.jpg";
 import Phone from "./Phone.astro";
 
 const features = [
-  ["A pie", "Te avisa con sonido si te sales, te anuncia los puntos clave y te muestra cómo volver por donde viniste."],
-  ["En vehículo", "Voz en español en cada giro, ruta nueva si te desvías y hora de llegada estimada, sin contar el tráfico."],
-  ["Mientras grabas", "Tu recorrido se guarda aunque la pantalla esté apagada. Se publica cuando tú quieras y vuelva la conexión."],
+  ["A pie", "¿Te desviaste? Suena un aviso y te enseña cómo regresar por donde viniste."],
+  ["En vehículo", "Te habla en cada giro, en español. ¿Te pasaste? Al toque te busca por dónde seguir."],
+  ["Mientras grabas", "Celular al bolsillo y a disfrutar. Tu recorrido se graba solito, hasta con la pantalla apagada."],
 ];
 ---
 
 <section id="sin-senal" class="on-color">
   <div class="wrap section columns">
     <div class="text">
+      <svg class="signal" data-reveal="signal" aria-hidden="true" viewBox="0 0 92 56" width="92" height="56">
+        {[0, 1, 2, 3].map((bar) => (
+          <rect x={3 + bar * 23} y={40 - bar * 12} width="16" height={13 + bar * 12} rx="4" style={`--i: ${3 - bar}`} />
+        ))}
+      </svg>
       <h2 class="title">Se fue la señal. Tu ruta sigue.</h2>
       <p class="lead strong">
-        Antes de salir guardas la ruta con su mapa y su relieve. Después el celular hace todo solo,
-        hasta en modo avión.
+        Guarda la ruta antes de salir y olvídate de las rayitas. Aunque el celular esté en modo avión,
+        Poray te sigue llevando.
       </p>
       <dl>
         {
@@ -53,6 +58,12 @@ const features = [
     display: flex;
     flex-direction: column;
     gap: 30px;
+  }
+
+  .signal rect {
+    fill: transparent;
+    stroke: var(--ink);
+    stroke-width: 4;
   }
 
   /* Wins over the plain black title used on colored sections. */

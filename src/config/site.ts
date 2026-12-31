@@ -5,7 +5,7 @@ export const SITE = {
   domain: "poray.app",
   title: "Poray: crea, comparte y sigue rutas sin conexión",
   description:
-    "Poray es la app peruana para crear rutas, compartirlas con un enlace y seguirlas sin señal, a pie, en moto, auto o 4x4. Únete a la beta en Cusco.",
+    "Poray es la app peruana para crear rutas, compartirlas con un enlace y seguirlas sin señal, a pie, en moto, auto o 4x4. Regístrate y pruébala antes que nadie.",
 };
 
 /** Public contact details. Empty values are hidden from the page. */
@@ -37,6 +37,17 @@ export const FIREBASE = {
   projectId: "poray-application",
   apiKey: "AIzaSyD5WzjJMz_Glks7Z0daiBmUb2PSasuzzO4",
 };
+
+/**
+ * Welcome email, sent by the Poray backend after a sign-up is saved. It stays
+ * off until the public site key of the Cloudflare Turnstile widget is set.
+ */
+export const WELCOME = {
+  endpoint: "https://api-dev.poray.app/v1/signups/welcome",
+  turnstileSiteKey: "",
+};
+
+export const WELCOME_ON = WELCOME.turnstileSiteKey !== "";
 
 /**
  * Turn on once "Interesados en Poray" is filed with the national data protection

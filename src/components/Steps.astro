@@ -7,21 +7,21 @@ import Phone from "./Phone.astro";
 const steps = [
   {
     title: "Créala",
-    text: "Graba tu recorrido con el GPS, marca puntos en el mapa o dibuja a mano donde no hay camino. También puedes traer tus archivos GPX.",
+    text: "Sal a la ruta y Poray va dibujando tu camino. ¿Ya te lo sabes de memoria? Márcalo con el dedo en el mapa. Y si tienes rutas de otra app en GPX, tráelas.",
     screen: create,
     alt: "Pantalla ilustrada para crear una ruta tocando puntos en el mapa",
     color: "var(--green)",
   },
   {
     title: "Pásala",
-    text: "Manda el enlace por WhatsApp o ponlo en tus redes. Sale con tu nombre, y quien no tenga la app ve una vista previa.",
+    text: "Mándala por WhatsApp como quien manda un meme. Va con tu nombre, y hasta el que no tiene la app puede echarle un ojo.",
     screen: share,
     alt: "Pantalla ilustrada para compartir el enlace de una ruta",
     color: "var(--orange)",
   },
   {
     title: "Síguela",
-    text: "Quien la recibe la descarga y la sigue gratis, sin crear cuenta. El celular le avisa si se sale del camino.",
+    text: "Tu gente la descarga y arranca: gratis y sin crear cuenta. ¿Se salieron del camino? El celular les pasa la voz.",
     screen: offRoute,
     alt: "Pantalla ilustrada que avisa que saliste de la ruta y hacia dónde volver",
     color: "var(--pink-light)",
@@ -31,7 +31,7 @@ const steps = [
 
 <section id="como">
   <div class="wrap section stack">
-    <h2 class="title">Créala, pásala, síguela</h2>
+    <h2 class="title">Créala, pásala y síguela</h2>
     <ol>
       {
         steps.map(({ title, text, screen, alt, color }, index) => (

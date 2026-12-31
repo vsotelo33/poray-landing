@@ -23,17 +23,23 @@ const chat = [
     <div class="columns">
       <div>
         <h3>Como se pasa hoy</h3>
-        <ul class="chat">
-          {chat.map(({ text, mine }) => <li class:list={{ mine }}>{text}</li>)}
+        <ul class="chat" data-reveal="chat">
+          {
+            chat.map(({ text, mine }, index) => (
+              <li class:list={{ mine }} style={`--i: ${index}`}>
+                {text}
+              </li>
+            ))
+          }
         </ul>
       </div>
       <div>
         <h3>Como se pasa con Poray</h3>
-        <div class="route card">
+        <div class="route card" data-reveal="stamp">
           <Picture
             src={routeMap}
             alt="Mapa con la ruta de Taucca a Lamay marcada de inicio a fin"
-            widths={[390, 780]}
+            widths={[390, 600, 1040]}
             sizes="(min-width: 900px) 520px, 100vw"
             formats={["avif", "webp"]}
           />

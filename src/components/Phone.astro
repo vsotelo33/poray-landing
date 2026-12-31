@@ -12,11 +12,11 @@ interface Props {
 const { screen, alt, color = "var(--yellow)", priority = false } = Astro.props;
 ---
 
-<div class="phone" style={`--frame: ${color}`}>
+<div class="phone" data-reveal="tilt" style={`--frame: ${color}`}>
   <Picture
     src={screen}
     alt={alt}
-    widths={[292, 584, 780]}
+    widths={[292, 584]}
     sizes="292px"
     formats={["avif", "webp"]}
     loading={priority ? "eager" : "lazy"}

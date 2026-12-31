@@ -1,0 +1,49 @@
+---
+/** Poster strip that slides with the scroll, so it never moves on its own. */
+const words = ["Créala", "Pásala", "Síguela", "¡Por ahí es!"];
+const line = Array.from({ length: 5 }, () => words).flat();
+---
+
+<div class="ticker" aria-hidden="true">
+  <p>{line.map((word) => <span>{word}</span>)}</p>
+</div>
+
+<style>
+  .ticker {
+    overflow: hidden;
+    border-block: 4px solid var(--ink);
+    background: var(--green);
+    color: var(--ink);
+  }
+
+  p {
+    display: flex;
+    width: max-content;
+    padding-block: 10px;
+    font-family: var(--display);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  span::after {
+    content: "✶";
+    margin-inline: 0.6em;
+    color: var(--pink);
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      p {
+        animation: slide linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+
+  @keyframes slide {
+    to {
+      transform: translateX(-22%);
+    }
+  }
+</style>

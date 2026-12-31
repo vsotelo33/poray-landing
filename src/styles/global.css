@@ -142,3 +142,47 @@ select:focus-visible {
     scroll-behavior: auto;
   }
 }
+
+/* Entrances. motion.ts adds .motion to the page and .in to each target. */
+.motion [data-reveal]:is([data-reveal="tilt"], [data-reveal="stamp"]) {
+  transition:
+    transform 0.7s cubic-bezier(0.2, 1.35, 0.4, 1),
+    opacity 0.35s ease-out;
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+.motion [data-reveal="tilt"]:not(.in) {
+  opacity: 0;
+  transform: translateY(70px) rotate(-5deg);
+}
+
+.motion [data-reveal="stamp"]:not(.in) {
+  opacity: 0;
+  transform: scale(0.86) rotate(2.5deg);
+}
+
+.motion [data-reveal="chat"] li {
+  transform-origin: 0 100%;
+  transition:
+    transform 0.4s cubic-bezier(0.2, 1.5, 0.4, 1),
+    opacity 0.2s;
+  transition-delay: calc(var(--i) * 420ms);
+}
+
+.motion [data-reveal="chat"] .mine {
+  transform-origin: 100% 100%;
+}
+
+.motion [data-reveal="chat"]:not(.in) li {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+/* The bars go out one by one, tallest first. */
+[data-reveal="signal"] rect {
+  transition: fill 0.2s calc(400ms + var(--i) * 380ms);
+}
+
+.motion [data-reveal="signal"]:not(.in) rect {
+  fill: var(--ink);
+}
