@@ -2,22 +2,30 @@
  * Builds the welcome emails: `node emails/build.mjs`.
  *
  * Tables, inline styles and text only: no images, so nothing gets blocked. The
- * van is drawn with colored cells and the poster rings are nested tables. Mail apps that load
- * web fonts show Shrikhand; the rest fall back to a bold italic serif.
+ * wordmark and the van are drawn with colored cells.
+ *
+ * Gmail's dark mode inverts every color it finds, even in a dark design, except
+ * gradients. So for Gmail alone (`u + .body`):
+ * - each background is also a one-color gradient, which stays as it is;
+ * - text goes through three layers whose blend modes end in the same color
+ *   whether Gmail inverts them or not (see `ink` and `glow`).
+ * Both live in <style>: an app that drops it gets the plain inversion, which is
+ * readable, and never half of the trick.
  *
  * {{celular}} is the only placeholder, for the beta. The backend fills it from
  * its own fixed values: "tu Android", "tu iPhone" or "tu celular".
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 const INK = "#0b0b10";
 const PINK = "#ff1f8f";
 const ORANGE = "#ff6a00";
 const YELLOW = "#ffe600";
 const GREEN = "#2bff5a";
+const GREY = "#c9c9d2";
 
-const DISPLAY = "font-family:Shrikhand,'Cooper Black',Georgia,'Times New Roman',serif;font-weight:bold;font-style:italic;";
-const BODY = "font-family:Figtree,'Segoe UI',Helvetica,Arial,sans-serif;";
+const DISPLAY = "font-family:Shrikhand,'Avenir Next','Arial Black',Roboto,Arial,sans-serif;font-weight:900;font-style:italic;";
+const BODY = "font-family:Figtree,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
 const CONTACT = "privacidad@poray.app";
 
 const MAILS = {
@@ -56,21 +64,70 @@ const STEPS = [
 ];
 
 const table = (attributes, content) =>
-  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" ${attributes}>${content}</table>`;
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"${attributes && ` ${attributes}`}>${content}</table>`;
+
+/** Every background color in use gets a class with its gradient. */
+const backgrounds = new Map();
+const classFor = (color) => {
+  if (!backgrounds.has(color)) backgrounds.set(color, `b${backgrounds.size}`);
+  return backgrounds.get(color);
+};
+const fill = (color, style = "", name = "") =>
+  `class="${[classFor(color), name].filter(Boolean).join(" ")}" bgcolor="${color}" style="background-color:${color};${style}"`;
+
+/** Text of any color over the dark background. */
+const glow = (color, content) =>
+  `<div class="glow ${classFor(color)}"><div class="tint"><div class="text" style="color:${color};">${content}</div></div></div>`;
+
+/** Dark text over a bright background. */
+const ink = (content) =>
+  `<div class="ink"><div class="flip"><div class="text" style="color:${INK};">${content}</div></div></div>`;
+
+const mix = (from, to, share) =>
+  `#${[1, 3, 5]
+    .map((at) => {
+      const [a, b] = [from, to].map((color) => parseInt(color.slice(at, at + 2), 16));
+      return Math.round(a + (b - a) * share)
+        .toString(16)
+        .padStart(2, "0");
+    })
+    .join("")}`;
+
+/** The wordmark, one pixel per row: gap, fill, gap... It fades from yellow to pink like the logo. */
+const logo = JSON.parse(readFileSync(new URL("logo.json", import.meta.url), "utf8"));
+const SHADES = 18;
+const wordmark = logo.rows
+  .map((runs, row) => {
+    const share = Math.round((row / logo.rows.length) * SHADES) / SHADES;
+    const color = share < 0.5 ? mix(YELLOW, ORANGE, Math.max(0, (share - 0.12) / 0.38)) : mix(ORANGE, PINK, Math.min(1, (share - 0.5) / 0.35));
+    const rest = logo.width - runs.reduce((sum, run) => sum + run, 0);
+    const cells = [...runs.map((run, index) => [run, index % 2]), [rest, 0]]
+      .filter(([run]) => run > 0)
+      .map(([run, on]) => `<td width="${run}"${on ? ` class="${classFor(color)}" bgcolor="${color}"` : ""}></td>`);
+    return `<table width="${logo.width}" cellpadding="0" cellspacing="0" border="0"><tr height="1">${cells.join("")}</tr></table>`;
+  })
+  .join("");
 
 /** Concentric poster frames, outermost color first. */
 const rings = (colors, content) =>
   colors.reduceRight(
-    (inner, color, index) =>
-      table(
-        `bgcolor="${INK}" style="background-color:${INK};border:3px solid ${color};border-radius:${34 - index * 6}px;border-collapse:separate;"`,
-        `<tr><td style="padding:${index === colors.length - 1 ? 0 : 5}px;">${inner}</td></tr>`,
-      ),
+    (inner, color, index) => {
+      const radius = 34 - index * 7;
+      const last = index === colors.length - 1;
+      return table(
+        "",
+        `<tr><td ${fill(color, `padding:3px;border-radius:${radius}px;`)}>${table(
+          "",
+          `<tr><td align="center" ${fill(INK, `padding:${last ? 0 : 4}px;border-radius:${radius - 3}px;`)}>${inner}</td></tr>`,
+        )}</td></tr>`,
+      );
+    },
     content,
   );
 
+const gap = (height) => `<tr><td height="${height}" style="height:${height}px;font-size:0;line-height:0;"></td></tr>`;
 const road = [PINK, ORANGE, YELLOW]
-  .map((color) => `<tr><td height="5" bgcolor="${color}" style="height:5px;font-size:0;line-height:0;background-color:${color};">&nbsp;</td></tr><tr><td height="4" style="height:4px;font-size:0;line-height:0;">&nbsp;</td></tr>`)
+  .map((color) => `<tr><td height="5" ${fill(color, "height:5px;font-size:0;line-height:0;")}></td></tr>${gap(4)}`)
   .join("");
 
 /**
@@ -95,19 +152,82 @@ const VAN = [
 const van = VAN.map(
   ([height, cells]) =>
     `<table role="presentation" width="112" cellpadding="0" cellspacing="0" border="0" style="width:112px;"><tr>${cells
-      .map(
-        ([width, color, radius]) =>
-          `<td width="${width}" height="${height}"${color ? ` bgcolor="${color}"` : ""} style="width:${width}px;height:${height}px;padding:0;font-size:0;line-height:0;${color ? `background-color:${color};` : ""}${radius ? `border-radius:${radius};` : ""}"></td>`,
-      )
+      .map(([width, color, radius]) => {
+        const size = `width:${width}px;height:${height}px;padding:0;font-size:0;line-height:0;${radius ? `border-radius:${radius};` : ""}`;
+        return `<td width="${width}" height="${height}" ${color ? fill(color, size) : `style="${size}"`}></td>`;
+      })
       .join("")}</tr></table>`,
 ).join("");
 
 const button = (label, url) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td bgcolor="${YELLOW}" style="background-color:${YELLOW};border-radius:8px;border-right:5px solid ${PINK};border-bottom:5px solid ${PINK};">
-<a href="${url}" style="display:inline-block;padding:15px 26px;${BODY}font-size:18px;line-height:22px;font-weight:bold;color:${INK};text-decoration:none;">${label}</a>
-</td></tr></table>`;
+<td ${fill(PINK, "border-radius:10px;padding:0 5px 5px 0;")}><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td ${fill(YELLOW, "border-radius:8px;")}>${ink(`<a href="${url}" style="display:inline-block;padding:15px 26px;${BODY}font-size:18px;line-height:22px;font-weight:bold;color:inherit;text-decoration:none;">${label}</a>`)}</td>
+</tr></table></td></tr></table>`;
 
-const html = (mail) => `<!doctype html>
+const link = (label, url) => `<a href="${url}" style="color:inherit;text-decoration:underline;">${label}</a>`;
+
+const body = (mail) => table(
+  fill(INK),
+  `<tr><td align="center" style="padding:20px 10px 32px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+
+<tr><td>
+${rings(
+  [PINK, GREEN, YELLOW, ORANGE],
+  `<!--[if mso]><p style="margin:26px 0;${DISPLAY}font-size:72px;color:${YELLOW};">Poray</p><![endif]--><!--[if !mso]><!-->
+<table role="img" aria-label="Poray" class="mark" width="${logo.width}" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:30px 0 26px;font-size:0;line-height:0;">${wordmark}</td></tr></table>
+<!--<![endif]-->`,
+)}
+</td></tr>
+
+<tr><td align="right" style="padding:18px 34px 0;">${van}</td></tr>
+<tr><td>${table("", road)}</td></tr>
+
+<tr><td class="pad" style="padding:30px 34px 0;">
+${glow(YELLOW, `<h1 class="title" style="margin:0;${DISPLAY}font-size:42px;line-height:48px;color:inherit;">${mail.title}</h1>`)}
+${glow("#ffffff", `<p style="margin:0;padding-top:18px;${BODY}font-size:20px;line-height:30px;font-weight:bold;">${mail.lead}</p>
+<p style="margin:0;padding-top:14px;${BODY}font-size:18px;line-height:28px;">${mail.text}</p>`)}
+${glow(GREEN, `<p style="margin:0;padding-top:26px;${BODY}font-size:18px;line-height:28px;font-weight:bold;">Así de fácil va a ser:</p>`)}
+</td></tr>
+
+<tr><td style="padding:14px 0 0;">
+${table(
+  "",
+  STEPS.map(
+    ([color, title, text]) => `<tr><td ${fill(color, "padding:18px 34px 20px;", "pad")}>
+${ink(`<p style="margin:0;${DISPLAY}font-size:27px;line-height:34px;">${title}</p>
+<p style="margin:0;padding-top:4px;${BODY}font-size:17px;line-height:25px;font-weight:bold;">${text}</p>`)}
+</td></tr>${gap(5)}`,
+  ).join("\n") +
+    `<tr><td ${fill(PINK, "padding:28px 34px 30px;", "pad")}>
+${ink(`<p style="margin:0;${DISPLAY}font-size:29px;line-height:36px;">${mail.askTitle}</p>
+<p style="margin:0;padding-top:8px;${BODY}font-size:18px;line-height:27px;font-weight:bold;">${mail.ask}</p>`)}
+</td></tr>`,
+)}
+</td></tr>
+
+<tr><td class="pad" style="padding:32px 34px 0;">${button("Ver cómo funciona", "https://poray.app/#como")}
+${glow(GREEN, `<p style="margin:0;padding-top:26px;${DISPLAY}font-size:26px;line-height:32px;">¡Por ahí es!</p>`)}
+${glow("#ffffff", `<p style="margin:0;padding-top:2px;${BODY}font-size:17px;line-height:26px;">El equipo de Poray</p>`)}
+</td></tr>
+
+<tr><td class="pad" style="padding:34px 34px 0;">
+${table("", `<tr><td height="2" ${fill("#43434f", "height:2px;font-size:0;line-height:0;")}></td></tr>`)}
+${glow(GREY, `<p style="margin:0;padding-top:20px;${BODY}font-size:14px;line-height:22px;">
+${mail.why} ${mail.leave} ${link(mail.leaveLink, `mailto:${CONTACT}?subject=${encodeURIComponent(mail.leaveSubject)}`)}.</p>
+<p style="margin:0;padding-top:12px;${BODY}font-size:14px;line-height:22px;">
+LINK FAST S.A., Calle Rey de Bahamonde 116, Santiago de Surco, Lima, Perú.
+${link("Política de privacidad", "https://poray.app/privacidad/")}</p>`)}
+</td></tr>
+
+</table>
+</td></tr>`,
+);
+
+const html = (mail) => {
+  // Built first: it is what registers the colors.
+  const content = body(mail);
+  return `<!doctype html>
 <html lang="es-PE">
 <head>
 <meta charset="utf-8">
@@ -116,81 +236,32 @@ const html = (mail) => `<!doctype html>
 <meta name="supported-color-schemes" content="dark">
 <title>${mail.subject}</title>
 <style>
-@font-face { font-family: Shrikhand; font-style: italic; font-weight: 100 900; src: url("https://poray.app/fonts/shrikhand.woff2") format("woff2"); }
+.mark tr { height: 1px; }
+.mark td { font-size: 0; line-height: 0; padding: 0; }
 @media (max-width: 480px) {
   .pad { padding-left: 22px !important; padding-right: 22px !important; }
-  .word { font-size: 62px !important; line-height: 72px !important; }
-  .title { font-size: 34px !important; line-height: 40px !important; }
+  .title { font-size: 33px !important; line-height: 39px !important; }
 }
 </style>
+<style>
+${[...backgrounds].map(([color, name]) => `u + .body .${name} { background-image: linear-gradient(${color}, ${color}); }`).join("\n")}
+u + .body .glow { mix-blend-mode: screen; }
+u + .body .ink { background-image: linear-gradient(#ffffff, #ffffff); mix-blend-mode: multiply; }
+u + .body .tint { background: #000000; mix-blend-mode: multiply; }
+u + .body .flip { background: #000000; mix-blend-mode: difference; }
+u + .body .text { background: #000000; color: #ffffff !important; mix-blend-mode: difference; }
+</style>
+<style>
+@font-face { font-family: Shrikhand; font-style: italic; font-weight: 100 900; src: url("https://poray.app/fonts/shrikhand.woff2") format("woff2"); }
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:${INK};">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:${INK};">${mail.preheader}</div>
-${table(
-  `bgcolor="${INK}" style="background-color:${INK};"`,
-  `<tr><td align="center" style="padding:20px 10px 32px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
-
-<tr><td>
-${rings(
-  [PINK, GREEN, YELLOW, ORANGE],
-  table(
-    "",
-    `<tr><td align="center" class="word" style="padding:26px 12px 22px;${DISPLAY}font-size:88px;line-height:100px;color:${YELLOW};text-shadow:4px 4px 0 ${PINK};">Poray</td></tr>`,
-  ),
-)}
-</td></tr>
-
-<tr><td align="right" style="padding:18px 34px 0;">${van}</td></tr>
-<tr><td>${table("", road)}</td></tr>
-
-<tr><td class="pad" style="padding:30px 34px 0;">
-<h1 class="title" style="margin:0;${DISPLAY}font-size:44px;line-height:50px;color:${YELLOW};text-shadow:3px 3px 0 ${PINK};">${mail.title}</h1>
-<p style="margin:18px 0 0;${BODY}font-size:20px;line-height:30px;font-weight:bold;color:#ffffff;">${mail.lead}</p>
-<p style="margin:14px 0 0;${BODY}font-size:18px;line-height:28px;color:#ffffff;">${mail.text}</p>
-<p style="margin:26px 0 0;${BODY}font-size:18px;line-height:28px;font-weight:bold;color:${GREEN};">Así de fácil va a ser:</p>
-</td></tr>
-
-<tr><td style="padding:14px 0 0;">
-${STEPS.map(
-  ([color, title, text]) =>
-    table(
-      "",
-      `<tr><td class="pad" bgcolor="${color}" style="padding:18px 34px 20px;background-color:${color};border-bottom:5px solid ${INK};">
-<p style="margin:0;${DISPLAY}font-size:28px;line-height:34px;color:${INK};">${title}</p>
-<p style="margin:4px 0 0;${BODY}font-size:17px;line-height:25px;font-weight:bold;color:${INK};">${text}</p>
-</td></tr>`,
-    ),
-).join("\n")}
-${table(
-  "",
-  `<tr><td class="pad" bgcolor="${PINK}" style="padding:28px 34px 30px;background-color:${PINK};">
-<p style="margin:0;${DISPLAY}font-size:30px;line-height:37px;color:${INK};">${mail.askTitle}</p>
-<p style="margin:8px 0 0;${BODY}font-size:18px;line-height:27px;font-weight:bold;color:${INK};">${mail.ask}</p>
-</td></tr>`,
-)}
-</td></tr>
-
-<tr><td class="pad" style="padding:32px 34px 0;">${button("Ver cómo funciona", "https://poray.app/#como")}
-<p style="margin:26px 0 0;${DISPLAY}font-size:26px;line-height:32px;color:${GREEN};">¡Por ahí es!</p>
-<p style="margin:2px 0 0;${BODY}font-size:17px;line-height:26px;color:#ffffff;">El equipo de Poray</p>
-</td></tr>
-
-<tr><td class="pad" style="padding:34px 34px 0;">
-<p style="margin:0;padding-top:20px;border-top:2px solid #43434f;${BODY}font-size:14px;line-height:22px;color:#c9c9d2;">
-${mail.why} ${mail.leave}
-<a href="mailto:${CONTACT}?subject=${encodeURIComponent(mail.leaveSubject)}" style="color:${GREEN};">${mail.leaveLink}</a>.</p>
-<p style="margin:12px 0 0;${BODY}font-size:14px;line-height:22px;color:#c9c9d2;">
-LINK FAST S.A., Calle Rey de Bahamonde 116, Santiago de Surco, Lima, Perú.
-<a href="https://poray.app/privacidad/" style="color:${GREEN};">Política de privacidad</a></p>
-</td></tr>
-
-</table>
-</td></tr>`,
-)}
+<body class="body" style="margin:0;padding:0;background-color:${INK};">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;">${mail.preheader}</div>
+${content}
 </body>
 </html>
 `;
+};
 
 const plain = (mail) => `${mail.title.toUpperCase()}
 
