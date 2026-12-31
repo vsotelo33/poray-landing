@@ -3,8 +3,6 @@
  * except the route, which redraws one small map while it is on screen. The
  * plan drawings move with CSS and pause off screen.
  */
-import { startDrive } from "./drive";
-
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function reveal() {
@@ -139,11 +137,10 @@ function playScenes() {
   for (const scene of document.querySelectorAll("[data-scene]")) observer.observe(scene);
 }
 
-/** Work for after the load: fetches the images below before the scroll reaches them and starts the van. */
-function finishLoading() {
+/** Fetches the images below while the phone is idle, so they are ready before the scroll reaches them. */
+function warmImages() {
   const connection = (navigator as { connection?: { saveData?: boolean } }).connection;
   if (connection?.saveData) return;
-  if (!calm) void startDrive();
   for (const image of document.querySelectorAll<HTMLImageElement>("img[loading=lazy]")) image.loading = "eager";
 }
 
@@ -155,5 +152,5 @@ if (!calm) {
   reveal();
   playScenes();
 }
-if (document.readyState === "complete") setTimeout(finishLoading, 300);
-else addEventListener("load", () => setTimeout(finishLoading, 300));
+if (document.readyState === "complete") setTimeout(warmImages, 300);
+else addEventListener("load", () => setTimeout(warmImages, 300));
