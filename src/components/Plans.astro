@@ -1,0 +1,145 @@
+---
+const plans = [
+  { name: "summit", title: "Un cerro con vistaza", text: "Para la foto que todos te van a pedir.", color: "var(--green)" },
+  { name: "lake", title: "Una laguna escondida", text: "Para llegar y decir: ¿por qué no vine antes?", color: "var(--yellow)" },
+  { name: "town", title: "Un pueblito con sazón", text: "Para volver con la panza contenta.", color: "var(--orange)" },
+];
+const sun = [
+  ["var(--pink)", 58],
+  ["var(--ink)", 53],
+  ["var(--orange)", 46],
+  ["var(--ink)", 41],
+  ["var(--yellow)", 33],
+] as const;
+---
+
+<section id="planes">
+  <div class="wrap section stack">
+    <div class="intro">
+      <h2 class="title">¿Y este finde, a dónde?</h2>
+      <p class="lead">Alguien ya fue y dejó la ruta lista. Tú solo pon las ganas.</p>
+    </div>
+    <ul>
+      {
+        plans.map(({ name, title, text, color }, index) => (
+          <li data-reveal="stamp" style={`--color: ${color}; --i: ${index}`}>
+            <svg aria-hidden="true" viewBox="0 0 320 200" width="320" height="200" preserveAspectRatio="xMidYMax slice">
+              <g class="sun">
+                {sun.map(([fill, r]) => (
+                  <circle cx={name === "lake" ? 160 : 232} cy={name === "lake" ? 92 : 70} r={r} fill={fill} />
+                ))}
+              </g>
+              <g stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+                {name === "summit" && (
+                  <>
+                    <path d="M150 210 246 92l100 118z" fill="var(--pink)" />
+                    <path d="M-20 210 118 42l140 168z" fill="var(--green)" />
+                    <path d="M118 42 83 85l17 12 16-12 18 14 19-15z" fill="#fff" />
+                    <path d="M40 206q44-6 52-28t42-26 6-30-16-26" fill="none" stroke-width="15" />
+                    <path d="M40 206q44-6 52-28t42-26 6-30-16-26" fill="none" stroke="var(--yellow)" stroke-width="6" />
+                    <path d="M118 42V10" stroke="#fff" />
+                    <path d="M120 10h34l-9 10 9 10h-34z" fill="var(--pink)" />
+                  </>
+                )}
+                {name === "lake" && (
+                  <>
+                    <path d="M-20 140 58 44l90 96z" fill="var(--pink)" />
+                    <path d="M172 140 262 40l90 100z" fill="var(--green)" />
+                    <path d="M58 44 38 69l19 10 24-10zM262 40l-24 27 24 11 25-10z" fill="#fff" />
+                    <path d="M-10 136h340v80H-10z" fill="#12b5d6" />
+                    <path d="M30 156h52M112 156h96M242 156h44M60 174h70M168 174h92M104 190h60" fill="none" stroke="#fff" />
+                  </>
+                )}
+                {name === "town" && (
+                  <>
+                    <path d="M-20 210q90-92 190-60t170 10v60z" fill="var(--green)" />
+                    <path d="M52 192v-62h76v62z" fill="#fff" />
+                    <path d="M40 132 90 92l50 40z" fill="var(--orange)" />
+                    <path d="M80 192v-32q10-12 20 0v32z" fill="var(--pink)" />
+                    <path d="M178 160h108q0 36-54 36t-54-36z" fill="var(--pink)" />
+                    <path d="M170 160h124" stroke-width="13" />
+                    <path d="M170 160h124" stroke="var(--yellow)" />
+                    {["M204 142q-10-11 0-22t0-22", "M232 142q-10-11 0-22t0-22", "M260 142q-10-11 0-22t0-22"].map((d) => (
+                      <>
+                        <path d={d} fill="none" stroke-width="13" />
+                        <path d={d} fill="none" stroke="#fff" />
+                      </>
+                    ))}
+                  </>
+                )}
+              </g>
+            </svg>
+            <div class="caption">
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="go" href="#beta">¡Yo me apunto!</a>
+  </div>
+</section>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 26px;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 4px solid var(--color);
+    border-radius: 18px;
+    background: var(--color);
+    color: var(--ink);
+  }
+
+  svg {
+    width: 100%;
+    background: #241b4a;
+  }
+
+  .sun {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  li:hover .sun {
+    transform: scale(1.14);
+  }
+
+  .caption {
+    display: grid;
+    gap: 8px;
+    padding: 20px 22px 26px;
+    font-weight: 600;
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 2rem;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .go {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 58px;
+    padding: 12px 28px;
+    border-radius: 8px;
+    background: var(--yellow);
+    box-shadow: 5px 5px 0 var(--pink);
+    color: var(--ink);
+    font-size: 1.1875rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+</style>
