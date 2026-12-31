@@ -1,11 +1,10 @@
+import type { Locale } from "../i18n/locale";
+
 /** Everything that has to be filled in or may change lives in this file. */
 
 export const SITE = {
   name: "Poray",
   domain: "poray.app",
-  title: "Poray: crea, comparte y sigue rutas sin conexión",
-  description:
-    "Poray es la app peruana para crear rutas, compartirlas con un enlace y seguirlas sin señal, a pie, en moto, auto o 4x4. Regístrate y pruébala antes que nadie.",
 };
 
 /** Public contact details. Empty values are hidden from the page. */
@@ -22,9 +21,9 @@ export const LEGAL = {
   controllerName: "LINK FAST S.A.",
   controllerAddress: "Calle Rey de Bahamonde 116, Urb. Vista Alegre, Santiago de Surco, Lima",
   /** Country of the mail server the controller writes from. */
-  emailServerCountry: "Perú",
+  emailServerCountry: { es: "Perú", en: "Peru" },
   /** Country of the Firestore location, e.g. "Chile" for southamerica-west1. */
-  databaseCountry: "Estados Unidos",
+  databaseCountry: { es: "Estados Unidos", en: "the United States" },
   /** Last change to the privacy policy, as YYYY-MM-DD. */
   policyUpdated: "2026-12-31",
 };
@@ -47,7 +46,8 @@ export const WELCOME = {
   turnstileSiteKey: "0x4AAAAAAHKo5oPtWXXzU-nd",
 };
 
-export const WELCOME_ON: boolean = true;
+/** Languages the deployed backend can send the welcome email in. */
+export const WELCOME_LANGUAGES: Locale[] = ["es"];
 
 /**
  * Turn on once "Interesados en Poray" is filed with the national data protection
@@ -60,4 +60,4 @@ export const SIGNUPS_OPEN = DATA_BANK_REGISTERED && [
   CONTACT.email,
   ...Object.values(LEGAL),
   ...Object.values(FIREBASE),
-].every((value) => value.trim() !== "");
+].every((value) => Object.values(value).join("").trim() !== "");

@@ -1,8 +1,12 @@
 ---
+import { copyFor } from "../i18n";
+
+const { copy } = copyFor(Astro.currentLocale);
+const t = copy.plans;
 const plans = [
-  { name: "summit", title: "Un cerro con vistaza", text: "Para la foto que todos te van a pedir.", color: "var(--green)" },
-  { name: "lake", title: "Una laguna escondida", text: "Para llegar y decir: ¿por qué no vine antes?", color: "var(--yellow)" },
-  { name: "town", title: "Un pueblito con sazón", text: "Para volver con la panza contenta.", color: "var(--orange)" },
+  { name: "summit", ...t.summit, color: "var(--green)" },
+  { name: "lake", ...t.lake, color: "var(--yellow)" },
+  { name: "town", ...t.town, color: "var(--orange)" },
 ];
 const sun = [
   ["var(--pink)", 58],
@@ -16,8 +20,8 @@ const sun = [
 <section id="planes">
   <div class="wrap section stack">
     <div class="intro">
-      <h2 class="title">¿Y este finde, a dónde?</h2>
-      <p class="lead">Alguien ya fue y dejó la ruta lista. Tú solo pon las ganas.</p>
+      <h2 class="title">{t.title}</h2>
+      <p class="lead">{t.lead}</p>
     </div>
     <ul>
       {
@@ -81,7 +85,7 @@ const sun = [
         ))
       }
     </ul>
-    <a class="go" href="#beta">¡Yo me apunto!</a>
+    <a class="go" href="#beta">{t.go}</a>
   </div>
 </section>
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildCommit, saveSignup } from "../../src/lib/firestore";
-import { CONSENT, type Signup } from "../../src/lib/signup";
+import { FORM_COPY } from "../../src/i18n/form";
+import type { Signup } from "../../src/lib/signup";
 
 // Runs against the local emulator: npm run test:rules
 const origin = `http://${process.env.FIRESTORE_EMULATOR_HOST}`;
@@ -12,9 +13,9 @@ const beta: Signup = {
   email: "ana@example.com",
   platform: "android",
   hasRoutes: false,
-  betaConsent: CONSENT.beta,
+  betaConsent: FORM_COPY.es.consent.beta,
 };
-const news: Signup = { kind: "news", email: "ana@example.com", newsConsent: CONSENT.news };
+const news: Signup = { kind: "news", email: "ana@example.com", newsConsent: FORM_COPY.en.consent.news };
 
 const post = (url: string, body: unknown) =>
   fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -22,7 +23,7 @@ const post = (url: string, body: unknown) =>
 describe("sign-ups the website sends", () => {
   it.each<[string, Signup]>([
     ["minimal beta", beta],
-    ["complete beta", { ...beta, mode: "offroad", region: "Cusco", hasRoutes: true, newsConsent: CONSENT.news }],
+    ["complete beta", { ...beta, mode: "offroad", region: "Cusco", hasRoutes: true, newsConsent: FORM_COPY.en.consent.news }],
     ["news", news],
   ])("accepts a %s sign-up", async (_, signup) => {
     await expect(saveSignup(target, signup)).resolves.toBeUndefined();

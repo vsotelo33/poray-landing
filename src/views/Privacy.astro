@@ -1,0 +1,123 @@
+---
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { CONTACT, LEGAL, SIGNUPS_OPEN } from "../config/site";
+import { copyFor } from "../i18n";
+import { ROUTES } from "../i18n/locale";
+import Base from "../layouts/Base.astro";
+import { href } from "../lib/url";
+
+const { locale, copy } = copyFor(Astro.currentLocale);
+const t = copy.privacy;
+const updated = new Intl.DateTimeFormat(copy.site.lang, { dateStyle: "long", timeZone: "UTC" }).format(
+  new Date(LEGAL.policyUpdated),
+);
+const points = t.points({
+  name: LEGAL.controllerName,
+  address: LEGAL.controllerAddress,
+  email: CONTACT.email,
+  databaseCountry: LEGAL.databaseCountry[locale],
+  emailCountry: LEGAL.emailServerCountry[locale],
+});
+---
+
+<Base
+  title={`${t.title} | Poray`}
+  description={t.description}
+  page="privacy"
+  noindex={!SIGNUPS_OPEN}
+>
+  <Header page="privacy" />
+  <main>
+    <div class="heading">
+      <div class="wrap">
+        <h1>{t.title}</h1>
+        <p><em>{t.updated} {updated}</em></p>
+        {t.original && <p><a href={href(ROUTES.privacy.es)} hreflang="es">{t.original}</a></p>}
+      </div>
+    </div>
+    <div class="paper on-color">
+      <div class="wrap">
+        {
+          points.map(([title, text], index) => (
+            <section>
+              <h2>
+                {index + 1}. {title}
+              </h2>
+              <p>{text}</p>
+            </section>
+          ))
+        }
+        <a class="back" href={`${href(ROUTES.home[locale])}#beta`}>{t.back}</a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .heading {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+
+  .heading .wrap {
+    display: grid;
+    gap: 16px;
+    padding-block: clamp(48px, 6vw, 88px) clamp(40px, 5vw, 72px);
+  }
+
+  .heading a {
+    color: inherit;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(2.625rem, 7vw, 5.75rem);
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .paper {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .paper .wrap {
+    padding-block: clamp(40px, 5vw, 72px) clamp(48px, 6vw, 88px);
+  }
+
+  section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 10px 48px;
+    padding: 26px 0 34px;
+    border-top: 3px solid var(--ink);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  section p {
+    max-width: 66ch;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+    margin-top: 20px;
+    padding: 10px 24px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--white);
+    font-weight: 800;
+    text-decoration: none;
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+import Faq from "../components/Faq.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Modes from "../components/Modes.astro";
+import Offline from "../components/Offline.astro";
+import Plans from "../components/Plans.astro";
+import Problem from "../components/Problem.astro";
+import Signup from "../components/Signup.astro";
+import Steps from "../components/Steps.astro";
+import { CONTACT, SITE } from "../config/site";
+import { copyFor } from "../i18n";
+import { ROUTES } from "../i18n/locale";
+import Base from "../layouts/Base.astro";
+import { href } from "../lib/url";
+
+const { locale, copy } = copyFor(Astro.currentLocale);
+const { title, description, lang } = copy.site;
+const page = new URL(href(ROUTES.home[locale]), Astro.site).href;
+const url = new URL(href("/"), Astro.site).href;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${page}#website`,
+      url: page,
+      name: SITE.name,
+      alternateName: SITE.domain,
+      inLanguage: lang,
+      publisher: { "@id": `${url}#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${url}#organization`,
+      url,
+      name: SITE.name,
+      description: description,
+      logo: new URL(href("icon-512.png"), Astro.site).href,
+      ...(CONTACT.email && { email: CONTACT.email }),
+      ...(CONTACT.social.length > 0 && { sameAs: CONTACT.social.map((profile) => profile.url) }),
+    },
+  ],
+};
+---
+
+<Base title={title} description={description} page="home" jsonLd={jsonLd}>
+  <Header />
+  <main>
+    <Hero />
+    <Problem />
+    <Steps />
+    <Offline />
+    <Modes />
+    <Plans />
+    <Signup />
+    <Faq />
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import "../lib/motion";
+</script>

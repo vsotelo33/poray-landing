@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { buildCommit } from "../../src/lib/firestore";
-import { CONSENT, parseSignup } from "../../src/lib/signup";
+import { FORM_COPY } from "../../src/i18n/form";
+import { parseSignup } from "../../src/lib/signup";
+
+const CONSENT = FORM_COPY.es.consent;
 
 function form(values: Record<string, string>): FormData {
   const data = new FormData();
@@ -12,7 +15,7 @@ const beta = { kind: "beta", email: "ana@example.com", platform: "android", beta
 
 describe("parseSignup", () => {
   it("accepts a minimal beta sign-up and keeps the accepted text", () => {
-    expect(parseSignup(form(beta))).toEqual({
+    expect(parseSignup(form(beta), "es")).toEqual({
       ok: true,
       signup: {
         kind: "beta",
@@ -27,6 +30,7 @@ describe("parseSignup", () => {
   it("keeps the optional answers and normalises the email", () => {
     const result = parseSignup(
       form({ ...beta, email: "  Ana@Example.COM ", mode: "foot", region: " Cusco ", hasRoutes: "on", newsConsent: "on" }),
+      "es",
     );
     expect(result).toMatchObject({
       ok: true,
@@ -35,24 +39,28 @@ describe("parseSignup", () => {
   });
 
   it("reports every missing beta field", () => {
-    const result = parseSignup(form({ kind: "beta", email: "ana" }));
+    const result = parseSignup(form({ kind: "beta", email: "ana" }), "es");
     expect(result.ok).toBe(false);
     if (!result.ok) expect(Object.keys(result.errors)).toEqual(["email", "platform", "consent"]);
   });
 
   it("does not accept the beta checkbox as consent for news", () => {
-    expect(parseSignup(form({ ...beta, kind: "news" })).ok).toBe(false);
+    expect(parseSignup(form({ ...beta, kind: "news" }), "es").ok).toBe(false);
   });
 
   it("stores only the email and the consent for a news sign-up", () => {
-    expect(parseSignup(form({ ...beta, kind: "news", region: "Puno", newsOnlyConsent: "on" }))).toEqual({
+    expect(parseSignup(form({ ...beta, kind: "news", region: "Puno", newsOnlyConsent: "on" }), "es")).toEqual({
       ok: true,
       signup: { kind: "news", email: "ana@example.com", newsConsent: CONSENT.news },
     });
   });
 
+  it("keeps the English text for people who read the page in English", () => {
+    expect(parseSignup(form(beta), "en")).toMatchObject({ ok: true, signup: { betaConsent: FORM_COPY.en.consent.beta } });
+  });
+
   it("ignores a mode that is not on the list", () => {
-    const result = parseSignup(form({ ...beta, mode: "toString" }));
+    const result = parseSignup(form({ ...beta, mode: "toString" }), "es");
     expect(result.ok && "mode" in result.signup).toBe(false);
   });
 });

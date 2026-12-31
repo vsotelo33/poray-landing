@@ -1,28 +1,48 @@
 ---
 import { Image } from "astro:assets";
 import logo from "../assets/brand/logo.png";
+import { copyFor } from "../i18n";
+import { ROUTES, type Page } from "../i18n/locale";
 import { href } from "../lib/url";
 
-const home = href("/");
-const links = [
-  ["#como", "Cómo funciona"],
-  ["#sin-senal", "Sin señal"],
-  ["#planes", "A dónde ir"],
-  ["#preguntas", "Preguntas"],
-];
+interface Props {
+  page?: Page;
+}
+
+const { page = "home" } = Astro.props;
+const { locale, copy } = copyFor(Astro.currentLocale);
+const t = copy.header;
+const other = locale === "es" ? "en" : "es";
+const home = href(ROUTES.home[locale]);
+const translation = href(ROUTES[page][other]);
 ---
 
 <header>
   <div class="wrap bar">
-    <a href={home} class="logo" aria-label="Poray, inicio">
+    <a href={home} class="logo" aria-label={t.home}>
       <Image src={logo} alt="" width={208} loading="eager" />
     </a>
-    <nav aria-label="Secciones">
-      {links.map(([hash, label]) => <a class="link" href={home + hash}>{label}</a>)}
+    <nav aria-label={t.sections}>
+      {t.links.map(([hash, label]) => <a class="link" href={home + hash}>{label}</a>)}
     </nav>
-    <a class="cta" href={`${home}#beta`}>Quiero probarla</a>
+    <div class="actions">
+      <a class="link language" href={translation} hreflang={other} lang={other} aria-label={t.other.label}>{t.other.short}</a>
+      <a class="cta" href={`${home}#beta`}>{t.cta}</a>
+    </div>
   </div>
 </header>
+<aside class="hint" lang={other} data-language-hint={other} aria-label={t.other.short} hidden>
+  <div class="wrap">{t.other.hint} <a href={translation} hreflang={other}>{t.other.go}</a></div>
+</aside>
+{/* Runs before the page is painted, so the line never pushes the content down. */}
+<script is:inline>
+  (() => {
+    const hint = document.querySelector("[data-language-hint]");
+    const languages = navigator.languages.map((language) => language.slice(0, 2));
+    // Spanish readers who browse in several languages are fine with the Spanish page.
+    hint.hidden = hint.dataset.languageHint === "en" ? languages.includes("es") : languages[0] !== "es";
+  })();
+</script>
 
 <style>
   /* Some phone browsers draw the page behind the status bar: the padding keeps the bar clear of it. */
@@ -44,6 +64,7 @@ const links = [
   }
 
   .logo {
+    flex: none;
     padding-block: 8px;
   }
 
@@ -60,6 +81,38 @@ const links = [
 
   nav .link {
     text-decoration: none;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .language {
+    justify-content: center;
+    min-width: 44px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .hint {
+    padding-block: 10px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .hint a {
+    display: inline-block;
+    padding-block: 4px;
+    color: inherit;
+    font-weight: 800;
+  }
+
+  .hint a:focus-visible {
+    outline-color: var(--ink);
   }
 
   .cta {
@@ -80,6 +133,24 @@ const links = [
   @media (max-height: 480px) {
     header {
       position: static;
+    }
+  }
+
+  @media (max-width: 374px) {
+    .bar {
+      gap: 8px;
+    }
+
+    .logo img {
+      width: 88px;
+    }
+
+    .actions {
+      gap: 0;
+    }
+
+    .cta {
+      padding-inline: 12px;
     }
   }
 

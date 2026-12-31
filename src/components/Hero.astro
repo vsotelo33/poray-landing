@@ -1,9 +1,13 @@
 ---
 import { Picture } from "astro:assets";
 import art from "../assets/brand/hero.png";
-import vehicle from "../assets/screens/vehicle.jpg";
+import { copyFor } from "../i18n";
+import { SCREENS } from "../lib/screens";
 import Combi from "./Combi.astro";
 import Phone from "./Phone.astro";
+
+const { locale, copy } = copyFor(Astro.currentLocale);
+const t = copy.hero;
 
 // Real elevation profile of the Taucca to Lamay descent, exaggerated.
 const profile =
@@ -50,20 +54,17 @@ const bands = [
   </div>
   <div class="wrap content">
     <div class="text">
-      <h1>¡Por ahí es!</h1>
-      <p class="lead">
-        ¿Te sabes un camino que no sale en los mapas? Guarda tu ruta en Poray, pásasela a tu gente y
-        que la sigan completita, aunque se vaya la señal.
-      </p>
+      <h1>{t.title}</h1>
+      <p class="lead">{t.lead}</p>
       <div class="actions">
-        <a class="button" href="#beta">Quiero probarla</a>
-        <a class="link news" href="#beta" data-signup-kind="news">Solo avísame cuando salga</a>
+        <a class="button" href="#beta">{t.try}</a>
+        <a class="link news" href="#beta" data-signup-kind="news">{t.news}</a>
       </div>
     </div>
     <div class="screen">
       <Phone
-        screen={vehicle}
-        alt="Pantalla ilustrada: un carrito chicha sigue la ruta rosada hasta Moray"
+        screen={SCREENS[locale].vehicle}
+        alt={t.screen}
         priority
       />
     </div>

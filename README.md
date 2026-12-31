@@ -24,9 +24,11 @@ npm run build       # static site in dist/
 | `src/lib/motion.ts` | Entrances, the combi and the route that draws itself. Off for reduced motion |
 | `emails/` | Welcome emails sent by the backend. Edit `build.mjs` and run `node emails/build.mjs` |
 | `design/` | Vector sources of the PNGs in `src/assets/brand`. The page uses the PNGs: phones redrew the vector rings on every scroll |
+| `src/i18n/` | Every visible text, in Spanish (`es.ts`) and English (`en.ts`). `form.ts` is the part the browser needs |
+| `src/views/` | The landing and the privacy policy, shared by both languages |
 | `src/components/` | One file per section of the page |
-| `src/pages/privacidad.astro` | Privacy policy |
-| `src/lib/signup.ts` | Form validation and consent texts |
+| `src/pages/` | Addresses: Spanish at `/`, English at `/en/` |
+| `src/lib/signup.ts` | Form validation |
 | `src/lib/firestore.ts` | The single write to Firestore |
 | `firestore.rules` | Who can do what with the sign-ups |
 
@@ -51,8 +53,8 @@ because Peruvian law requires naming who is responsible for the data.
 Sign-ups appear in the `signups` collection of the Firebase console. The website can add them but
 not read, change or delete them. To honour a deletion request, delete the document there.
 
-If a consent text changes, edit it in `src/lib/signup.ts`. Each sign-up stores the exact text the
-person accepted.
+If a consent text changes, edit it in `src/i18n/form.ts`. Each sign-up stores the exact text the
+person accepted, which also tells the language they used.
 
 ## Deployment
 

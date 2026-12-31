@@ -1,6 +1,7 @@
 ---
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
+import { ROUTES } from "../i18n/locale";
 import Base from "../layouts/Base.astro";
 import { href } from "../lib/url";
 ---
@@ -11,6 +12,7 @@ import { href } from "../lib/url";
     <h1 class="title">¡Por ahí no es!</h1>
     <p class="lead">Esta página no existe o cambió de lugar.</p>
     <p><a class="link" href={href("/")}>Volver al inicio</a></p>
+    <p lang="en">Not that way! This page doesn't exist. <a class="link" href={href(ROUTES.home.en)}>Go to Poray in English</a></p>
   </main>
   <Footer />
 </Base>

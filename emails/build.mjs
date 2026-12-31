@@ -13,7 +13,8 @@
  * readable, and never half of the trick.
  *
  * {{celular}} is the only placeholder, for the beta. The backend fills it from
- * its own fixed values: "tu Android", "tu iPhone" or "tu celular".
+ * its own fixed values: "tu Android", "tu iPhone" or "tu celular" in Spanish, and
+ * "your Android", "your iPhone" or "your phone" in English.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -28,40 +29,96 @@ const DISPLAY = "font-family:Shrikhand,'Avenir Next','Arial Black',Roboto,Arial,
 const BODY = "font-family:Figtree,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
 const CONTACT = "privacidad@poray.app";
 
-const MAILS = {
-  beta: {
-    subject: "¡Ya estás en la lista! 🎉",
-    preheader: "Apenas abramos las pruebas, te pasamos la voz.",
-    title: "¡Ya estás en la lista!",
-    lead: "Qué bueno que te animaste. Ya estás en la fila para probar Poray antes que casi todo el mundo.",
-    text: "Todavía le estamos ajustando las tuercas. Apenas abramos las pruebas, te escribimos a este correo con todo lo que necesitas para tenerla en {{celular}}.",
-    askTitle: "Mientras tanto, una tarea",
-    ask: "Piensa en esa ruta que siempre te piden y que nunca sabes explicar. Esa va a ser la primera que guardes.",
-    why: "Te escribimos porque dejaste tu correo en poray.app para probar la app.",
-    leave: "¿No fuiste tú o cambiaste de idea? Avísanos y te borramos de la lista.",
-    leaveLink: "Quiero salir de la lista",
-    leaveSubject: "Quiero salir de la lista",
+const LOCALES = {
+  es: {
+    lang: "es-PE",
+    stepsTitle: "Así de fácil va a ser:",
+    steps: ["1. Créala", "Sal a la ruta y Poray va dibujando tu camino.", "2. Pásala", "Mándala por WhatsApp como quien manda un meme.", "3. Síguela", "Tu gente la sigue, aunque se vaya la señal."],
+    how: "Ver cómo funciona",
+    howPlain: "Mira cómo funciona",
+    home: "https://poray.app/",
+    goodbye: "¡Por ahí es!",
+    team: "El equipo de Poray",
+    country: "Perú",
+    privacy: "Política de privacidad",
+    privacyUrl: "https://poray.app/privacidad/",
+    write: (subject) => `Escríbenos a ${CONTACT} con el asunto «${subject}».`,
+    mails: {
+      beta: {
+        subject: "¡Ya estás en la lista! 🎉",
+        preheader: "Apenas abramos las pruebas, te pasamos la voz.",
+        title: "¡Ya estás en la lista!",
+        lead: "Qué bueno que te animaste. Ya estás en la fila para probar Poray antes que casi todo el mundo.",
+        text: "Todavía le estamos ajustando las tuercas. Apenas abramos las pruebas, te escribimos a este correo con todo lo que necesitas para tenerla en {{celular}}.",
+        askTitle: "Mientras tanto, una tarea",
+        ask: "Piensa en esa ruta que siempre te piden y que nunca sabes explicar. Esa va a ser la primera que guardes.",
+        why: "Te escribimos porque dejaste tu correo en poray.app para probar la app.",
+        leave: "¿No fuiste tú o cambiaste de idea? Avísanos y te borramos de la lista.",
+        leaveLink: "Quiero salir de la lista",
+        leaveSubject: "Quiero salir de la lista",
+      },
+      news: {
+        subject: "¡Listo! Te pasamos la voz 📣",
+        preheader: "Te escribimos cuando haya algo bueno que contar.",
+        title: "¡Te pasamos la voz!",
+        lead: "Ya eres de los primeros en enterarte de lo que se viene con Poray.",
+        text: "Nada de llenarte la bandeja: te escribimos solo cuando haya algo bueno que contar, como el día en que ya la puedas descargar.",
+        askTitle: "¿Y si la pruebas antes?",
+        ask: "Buscamos gente que salga a la ruta y nos diga sin roche qué le falta a la app. Si te animas, regístrate en poray.app y elige «Quiero probarla».",
+        why: "Te escribimos porque pediste novedades de Poray en poray.app.",
+        leave: "¿Ya no quieres recibirlas? Avísanos y listo.",
+        leaveLink: "Darme de baja",
+        leaveSubject: "Darme de baja",
+      },
+    },
   },
-  news: {
-    subject: "¡Listo! Te pasamos la voz 📣",
-    preheader: "Te escribimos cuando haya algo bueno que contar.",
-    title: "¡Te pasamos la voz!",
-    lead: "Ya eres de los primeros en enterarte de lo que se viene con Poray.",
-    text: "Nada de llenarte la bandeja: te escribimos solo cuando haya algo bueno que contar, como el día en que ya la puedas descargar.",
-    askTitle: "¿Y si la pruebas antes?",
-    ask: "Buscamos gente que salga a la ruta y nos diga sin roche qué le falta a la app. Si te animas, regístrate en poray.app y elige «Quiero probarla».",
-    why: "Te escribimos porque pediste novedades de Poray en poray.app.",
-    leave: "¿Ya no quieres recibirlas? Avísanos y listo.",
-    leaveLink: "Darme de baja",
-    leaveSubject: "Darme de baja",
+  // Not a literal translation: short sentences for travelers who read English as a second language.
+  en: {
+    lang: "en",
+    stepsTitle: "Here's how easy it will be:",
+    steps: ["1. Make it", "Go out and Poray draws your route as you move.", "2. Share it", "Send it on WhatsApp, as easily as a photo.", "3. Follow it", "Your friends follow it, even with no signal."],
+    how: "See how it works",
+    howPlain: "See how it works",
+    home: "https://poray.app/en/",
+    goodbye: "This way!",
+    team: "The Poray team",
+    country: "Peru",
+    privacy: "Privacy Policy",
+    privacyUrl: "https://poray.app/en/privacy/",
+    write: (subject) => `Write to ${CONTACT} with the subject “${subject}”.`,
+    mails: {
+      beta: {
+        subject: "You're on the list! 🎉",
+        preheader: "We'll let you know as soon as testing opens.",
+        title: "You're on the list!",
+        lead: "We're so glad you're in. You'll be one of the first people to try Poray.",
+        text: "We're still putting on the final touches. As soon as testing opens, we'll write to this email with everything you need to get Poray on {{celular}}. The app is in Spanish for now, and English is coming later.",
+        askTitle: "Until then, dream a little",
+        ask: "Which place in Peru do you want to see that isn't on everyone's list? That could be the first route you follow.",
+        why: "You're getting this email because you signed up at poray.app to try the app.",
+        leave: "Wasn't it you, or did you change your mind? Tell us and we'll take you off the list.",
+        leaveLink: "Take me off the list",
+        leaveSubject: "Take me off the list",
+      },
+      news: {
+        subject: "Done! We'll keep you posted 📣",
+        preheader: "We'll write when there's something good to share.",
+        title: "We'll keep you posted!",
+        lead: "You'll be one of the first to hear what's new with Poray.",
+        text: "We won't fill your inbox. We'll only write when there's something good to share, like the day you can download the app.",
+        askTitle: "Want to try it before that?",
+        ask: "We're looking for people who love to explore and will tell us honestly what's missing. If that's you, sign up at poray.app/en and choose “I want to try it”.",
+        why: "You're getting this email because you asked for Poray news at poray.app.",
+        leave: "Don't want our news anymore? Just tell us.",
+        leaveLink: "Unsubscribe",
+        leaveSubject: "Unsubscribe",
+      },
+    },
   },
 };
 
-const STEPS = [
-  [GREEN, "1. Créala", "Sal a la ruta y Poray va dibujando tu camino."],
-  [YELLOW, "2. Pásala", "Mándala por WhatsApp como quien manda un meme."],
-  [ORANGE, "3. Síguela", "Tu gente la sigue, aunque se vaya la señal."],
-];
+const STEP_COLORS = [GREEN, YELLOW, ORANGE];
+const stepsOf = ({ steps }) => STEP_COLORS.map((color, index) => [color, steps[index * 2], steps[index * 2 + 1]]);
 
 const table = (attributes, content) =>
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"${attributes && ` ${attributes}`}>${content}</table>`;
@@ -166,7 +223,7 @@ const button = (label, url) => `<table role="presentation" cellpadding="0" cells
 
 const link = (label, url) => `<a href="${url}" style="color:inherit;text-decoration:underline;">${label}</a>`;
 
-const body = (mail) => table(
+const body = (mail, t) => table(
   fill(INK),
   `<tr><td align="center" style="padding:20px 10px 32px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
@@ -187,13 +244,13 @@ ${rings(
 ${glow(YELLOW, `<h1 class="title" style="margin:0;${DISPLAY}font-size:42px;line-height:48px;color:inherit;">${mail.title}</h1>`)}
 ${glow("#ffffff", `<p style="margin:0;padding-top:18px;${BODY}font-size:20px;line-height:30px;font-weight:bold;">${mail.lead}</p>
 <p style="margin:0;padding-top:14px;${BODY}font-size:18px;line-height:28px;">${mail.text}</p>`)}
-${glow(GREEN, `<p style="margin:0;padding-top:26px;${BODY}font-size:18px;line-height:28px;font-weight:bold;">Así de fácil va a ser:</p>`)}
+${glow(GREEN, `<p style="margin:0;padding-top:26px;${BODY}font-size:18px;line-height:28px;font-weight:bold;">${t.stepsTitle}</p>`)}
 </td></tr>
 
 <tr><td style="padding:14px 0 0;">
 ${table(
   "",
-  STEPS.map(
+  stepsOf(t).map(
     ([color, title, text]) => `<tr><td ${fill(color, "padding:18px 34px 20px;", "pad")}>
 ${ink(`<p style="margin:0;${DISPLAY}font-size:27px;line-height:34px;">${title}</p>
 <p style="margin:0;padding-top:4px;${BODY}font-size:17px;line-height:25px;font-weight:bold;">${text}</p>`)}
@@ -206,9 +263,9 @@ ${ink(`<p style="margin:0;${DISPLAY}font-size:29px;line-height:36px;">${mail.ask
 )}
 </td></tr>
 
-<tr><td class="pad" style="padding:32px 34px 0;">${button("Ver cómo funciona", "https://poray.app/#como")}
-${glow(GREEN, `<p style="margin:0;padding-top:26px;${DISPLAY}font-size:26px;line-height:32px;">¡Por ahí es!</p>`)}
-${glow("#ffffff", `<p style="margin:0;padding-top:2px;${BODY}font-size:17px;line-height:26px;">El equipo de Poray</p>`)}
+<tr><td class="pad" style="padding:32px 34px 0;">${button(t.how, `${t.home}#como`)}
+${glow(GREEN, `<p style="margin:0;padding-top:26px;${DISPLAY}font-size:26px;line-height:32px;">${t.goodbye}</p>`)}
+${glow("#ffffff", `<p style="margin:0;padding-top:2px;${BODY}font-size:17px;line-height:26px;">${t.team}</p>`)}
 </td></tr>
 
 <tr><td class="pad" style="padding:34px 34px 0;">
@@ -216,19 +273,19 @@ ${table("", `<tr><td height="2" ${fill("#43434f", "height:2px;font-size:0;line-h
 ${glow(GREY, `<p style="margin:0;padding-top:20px;${BODY}font-size:14px;line-height:22px;">
 ${mail.why} ${mail.leave} ${link(mail.leaveLink, `mailto:${CONTACT}?subject=${encodeURIComponent(mail.leaveSubject)}`)}.</p>
 <p style="margin:0;padding-top:12px;${BODY}font-size:14px;line-height:22px;">
-LINK FAST S.A., Calle Rey de Bahamonde 116, Santiago de Surco, Lima, Perú.
-${link("Política de privacidad", "https://poray.app/privacidad/")}</p>`)}
+LINK FAST S.A., Calle Rey de Bahamonde 116, Santiago de Surco, Lima, ${t.country}.
+${link(t.privacy, t.privacyUrl)}</p>`)}
 </td></tr>
 
 </table>
 </td></tr>`,
 );
 
-const html = (mail) => {
+const html = (mail, t) => {
   // Built first: it is what registers the colors.
-  const content = body(mail);
+  const content = body(mail, t);
   return `<!doctype html>
-<html lang="es-PE">
+<html lang="${t.lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -263,35 +320,38 @@ ${content}
 `;
 };
 
-const plain = (mail) => `${mail.title.toUpperCase()}
+const plain = (mail, t) => `${mail.title.toUpperCase()}
 
 ${mail.lead}
 
 ${mail.text}
 
-Así de fácil va a ser:
-${STEPS.map(([, title, text]) => `${title}: ${text}`).join("\n")}
+${t.stepsTitle}
+${stepsOf(t).map(([, title, text]) => `${title}: ${text}`).join("\n")}
 
 ${mail.askTitle.toUpperCase()}
 ${mail.ask}
 
-Mira cómo funciona: https://poray.app/#como
+${t.howPlain}: ${t.home}#como
 
-¡Por ahí es!
-El equipo de Poray
+${t.goodbye}
+${t.team}
 
 --
 ${mail.why} ${mail.leave}
-Escríbenos a ${CONTACT} con el asunto «${mail.leaveSubject}».
-LINK FAST S.A., Calle Rey de Bahamonde 116, Santiago de Surco, Lima, Perú.
-Política de privacidad: https://poray.app/privacidad/
+${t.write(mail.leaveSubject)}
+LINK FAST S.A., Calle Rey de Bahamonde 116, Santiago de Surco, Lima, ${t.country}.
+${t.privacy}: ${t.privacyUrl}
 `;
 
-for (const [kind, mail] of Object.entries(MAILS)) {
-  writeFileSync(new URL(`welcome-${kind}.html`, import.meta.url), html(mail));
-  writeFileSync(new URL(`welcome-${kind}.txt`, import.meta.url), plain(mail));
+const subjects = {};
+for (const [language, t] of Object.entries(LOCALES)) {
+  subjects[language] = {};
+  for (const [kind, mail] of Object.entries(t.mails)) {
+    const name = `welcome-${kind}${language === "es" ? "" : `.${language}`}`;
+    writeFileSync(new URL(`${name}.html`, import.meta.url), html(mail, t));
+    writeFileSync(new URL(`${name}.txt`, import.meta.url), plain(mail, t));
+    subjects[language][kind] = mail.subject;
+  }
 }
-writeFileSync(
-  new URL("subjects.json", import.meta.url),
-  JSON.stringify(Object.fromEntries(Object.entries(MAILS).map(([kind, { subject }]) => [kind, subject])), null, 2) + "\n",
-);
+writeFileSync(new URL("subjects.json", import.meta.url), `${JSON.stringify(subjects, null, 2)}\n`);

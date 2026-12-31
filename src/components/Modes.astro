@@ -4,20 +4,23 @@ import car from "../assets/modes/car.png";
 import foot from "../assets/modes/foot.png";
 import motorcycle from "../assets/modes/motorcycle.png";
 import offroad from "../assets/modes/offroad.png";
+import { copyFor } from "../i18n";
 
+const { copy } = copyFor(Astro.currentLocale);
+const t = copy.modes;
 const modes = [
-  { title: "A pie", text: "Por esos senderos que solo conoce el que ya fue.", art: foot, color: "var(--green)" },
-  { title: "En moto", text: "Letras grandes y voz. Tú, las manos en el timón.", art: motorcycle, color: "var(--yellow)" },
-  { title: "En auto", text: "Te va diciendo dónde voltear. ¿Te pasaste? No pasa nada: te lleva por otro lado.", art: car, color: "var(--orange)" },
-  { title: "En 4x4", text: "Trochas contadas por quien ya se embarró en ellas.", art: offroad, color: "var(--pink)" },
+  { ...t.foot, art: foot, color: "var(--green)" },
+  { ...t.motorcycle, art: motorcycle, color: "var(--yellow)" },
+  { ...t.car, art: car, color: "var(--orange)" },
+  { ...t.offroad, art: offroad, color: "var(--pink)" },
 ];
 ---
 
 <section id="modos">
   <div class="wrap section stack">
     <div class="intro">
-      <h2 class="title">Sal como salgas</h2>
-      <p class="lead">Dile a Poray cómo vas y él se acomoda a ti.</p>
+      <h2 class="title">{t.title}</h2>
+      <p class="lead">{t.lead}</p>
     </div>
     <ul>
       {

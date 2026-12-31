@@ -11,6 +11,12 @@ export default defineConfig({
   site,
   base,
   trailingSlash: "always",
+  i18n: { locales: ["es", "en"], defaultLocale: "es" },
   // The privacy policy is linked from every page and is not a search result we want.
-  integrations: [sitemap({ filter: (page) => !page.endsWith("/privacidad/") })],
+  integrations: [
+    sitemap({
+      i18n: { defaultLocale: "es", locales: { es: "es", en: "en" } },
+      filter: (page) => !/\/(privacidad|privacy)\/$/.test(page),
+    }),
+  ],
 });

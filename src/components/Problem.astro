@@ -1,30 +1,23 @@
 ---
+import { copyFor } from "../i18n";
 import RouteMap from "./RouteMap.astro";
 
-const chat = [
-  { text: "¿Cómo bajo a Huchuy Qosqo?", mine: true },
-  { text: "Empiezas acá: -13.4271, -71.9700" },
-  { text: "De ahí sigues la bajada. La empinada no, la otra" },
-  { text: "¿Cuál otra?", mine: true },
-  { text: "Cuando veas el río ya estás. Por ahí preguntas" },
-];
+const { copy } = copyFor(Astro.currentLocale);
+const t = copy.problem;
 ---
 
 <section class="on-color">
   <div class="wrap section stack">
     <div class="intro">
-      <h2 class="title">¿Y por dónde era?</h2>
-      <p class="lead">
-        Muchas rutas del Perú circulan en chats, como puntos sueltos y audios. Poray las convierte
-        en un solo enlace con el camino completo.
-      </p>
+      <h2 class="title">{t.title}</h2>
+      <p class="lead">{t.lead}</p>
     </div>
     <div class="columns">
       <div>
-        <h3>Como se pasa hoy</h3>
+        <h3>{t.today}</h3>
         <ul class="chat" data-reveal="chat">
           {
-            chat.map(({ text, mine }, index) => (
+            t.chat.map(({ text, mine }, index) => (
               <li class:list={{ mine }} style={`--i: ${index}`}>
                 {text}
               </li>
@@ -33,12 +26,12 @@ const chat = [
         </ul>
       </div>
       <div>
-        <h3>Como se pasa con Poray</h3>
+        <h3>{t.withPoray}</h3>
         <div class="route card" data-reveal="stamp">
-          <RouteMap alt="Mapa con la ruta de Taucca a Lamay marcada de inicio a fin" />
+          <RouteMap alt={t.map} />
           <div class="caption">
-            <p class="name">Taucca a Lamay por Huchuy Qosqo</p>
-            <p class="facts">13 km a pie, baja 1,379 m</p>
+            <p class="name">{t.route}</p>
+            <p class="facts">{t.facts}</p>
             <p class="url">poray.app/r/huchuy</p>
           </div>
         </div>

@@ -1,4 +1,5 @@
-import { WELCOME, WELCOME_ON } from "../config/site";
+import { WELCOME, WELCOME_LANGUAGES } from "../config/site";
+import type { Locale } from "../i18n/locale";
 import type { Signup } from "./signup";
 
 interface Turnstile {
@@ -9,8 +10,9 @@ interface Turnstile {
 const turnstile = () => (window as unknown as { turnstile: Turnstile }).turnstile;
 const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
-export function welcomeBody({ kind, email, platform }: Signup, turnstileToken: string) {
-  return { kind, email, ...(platform && { platform }), turnstileToken };
+export function welcomeBody({ kind, email, platform }: Signup, language: Locale, turnstileToken: string) {
+  // The backend assumes Spanish when the language is missing.
+  return { kind, email, ...(platform && { platform }), ...(language !== "es" && { language }), turnstileToken };
 }
 
 type Check = "passed" | "waiting-for-person" | "unavailable";
@@ -21,23 +23,29 @@ type Check = "passed" | "waiting-for-person" | "unavailable";
  */
 export class Welcome {
   #container: HTMLElement;
+  #language: Locale;
   #widget?: Promise<string | undefined>;
   #token?: string;
   #asking = false;
   #changed = new EventTarget();
 
-  constructor(container: HTMLElement) {
+  constructor(container: HTMLElement, language: Locale) {
+    this.#language = language;
     this.#container = container;
+  }
+
+  get #on() {
+    return WELCOME_LANGUAGES.includes(this.#language);
   }
 
   /** Loads the bot check. Called when the person starts filling the form, not with the page. */
   prepare() {
-    if (WELCOME_ON) this.#widget ??= this.#load().catch(() => undefined);
+    if (this.#on) this.#widget ??= this.#load().catch(() => undefined);
   }
 
   /** Resolves as soon as the check passes or needs the person, or gives up after a few seconds. */
   async check(patience = 8000): Promise<Check> {
-    if (!WELCOME_ON) return "unavailable";
+    if (!this.#on) return "unavailable";
     this.prepare();
     const giveUp = new Promise<void>((resolve) => setTimeout(resolve, patience));
     const settled = (async () => {
@@ -58,7 +66,7 @@ export class Welcome {
     fetch(WELCOME.endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(welcomeBody(signup, token)),
+      body: JSON.stringify(welcomeBody(signup, this.#language, token)),
       keepalive: true,
     }).catch(() => {});
     // A token works once: get another in case they register one more address.
@@ -84,7 +92,7 @@ export class Welcome {
       sitekey: WELCOME.turnstileSiteKey,
       action: "welcome",
       theme: "dark",
-      language: "es",
+      language: this.#language,
       size: "flexible",
       appearance: "interaction-only",
       callback: (token: string) => this.#update({ token, asking: false }),

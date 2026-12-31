@@ -1,39 +1,16 @@
 ---
-const questions = [
-  [
-    "¿Qué es Poray?",
-    "Es una app peruana para crear rutas, compartirlas con un enlace y seguirlas sin conexión, a pie o en vehículo. ¿Y el nombre? Dilo rápido: «por ahí».",
-  ],
-  [
-    "¿Funciona sin internet?",
-    "Sí, para eso la hicimos. Descargas la ruta con su mapa antes de salir y te guía, te avisa y graba sin una sola rayita de señal.",
-  ],
-  [
-    "¿Cuánto cuesta?",
-    "Crear, compartir y seguir rutas es gratis. También la voz y los avisos de seguridad. Gratis puedes tener guardadas hasta 5 rutas de otras personas a la vez. Si quieres más, después del lanzamiento habrá un plan Plus para guardar sin límite y descargar regiones completas.",
-  ],
-  [
-    "¿Cuándo sale?",
-    "Los primeros invitados la prueban en abril de 2027, si todo va según el plan, y en junio sale para todos. Regístrate y te pasamos la voz.",
-  ],
-  [
-    "¿En qué parte del Perú funciona?",
-    "La meta es todo el Perú, y vamos abriendo por zonas. La región que pongas al registrarte nos ayuda a decidir por dónde seguir.",
-  ],
-  [
-    "¿Y si el camino cambió?",
-    "En cada ruta ves cuándo pasó alguien por última vez y qué contó, así sales con el dato fresco. Si llovió fuerte, pregunta en la zona antes de ir.",
-  ],
-  ["¿En qué celulares funciona?", "En Android y en iPhone."],
-];
+import { copyFor } from "../i18n";
+
+const { copy } = copyFor(Astro.currentLocale);
+const t = copy.faq;
 ---
 
 <section id="preguntas">
   <div class="wrap section stack">
-    <h2 class="title">Preguntas</h2>
+    <h2 class="title">{t.title}</h2>
     <div class="list">
       {
-        questions.map(([question, answer], index) => (
+        t.questions.map(([question, answer], index) => (
           <details open={index === 0}>
             <summary>{question}</summary>
             <p>{answer}</p>

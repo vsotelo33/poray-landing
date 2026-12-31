@@ -1,13 +1,11 @@
 ---
-import recording from "../assets/screens/recording.jpg";
-import trail from "../assets/screens/trail.jpg";
+import { copyFor } from "../i18n";
+import { SCREENS } from "../lib/screens";
 import Phone from "./Phone.astro";
 
-const features = [
-  ["A pie", "Tú mira el paisaje. Si te distraes, Poray te avisa y te trae de vuelta a la ruta."],
-  ["En vehículo", "Te habla en cada giro, en español. ¿Te pasaste? Al toque te busca por dónde seguir."],
-  ["Mientras grabas", "Celular al bolsillo y a disfrutar. Tu recorrido se graba solito, hasta con la pantalla apagada."],
-];
+const { locale, copy } = copyFor(Astro.currentLocale);
+const t = copy.offline;
+const { recording, trail } = SCREENS[locale];
 ---
 
 <section id="sin-senal" class="on-color">
@@ -18,14 +16,11 @@ const features = [
           <rect x={3 + bar * 23} y={40 - bar * 12} width="16" height={13 + bar * 12} rx="4" style={`--i: ${3 - bar}`} />
         ))}
       </svg>
-      <h2 class="title">Se fue la señal. Tu ruta sigue.</h2>
-      <p class="lead strong">
-        Guarda la ruta antes de salir y olvídate de las rayitas. Aunque el celular esté en modo avión,
-        Poray te sigue llevando.
-      </p>
+      <h2 class="title">{t.title}</h2>
+      <p class="lead strong">{t.lead}</p>
       <dl>
         {
-          features.map(([name, text]) => (
+          t.features.map(([name, text]) => (
             <div>
               <dt>{name}</dt>
               <dd>{text}</dd>
@@ -35,8 +30,8 @@ const features = [
       </dl>
     </div>
     <div class="screens">
-      <Phone screen={recording} alt="Pantalla ilustrada de grabación a pie con el aviso: sin señal, no pasa nada" />
-      <Phone screen={trail} alt="Pantalla ilustrada: sigue el sendero, con la distancia que falta y el perfil de altura" />
+      <Phone screen={recording} alt={t.recording} />
+      <Phone screen={trail} alt={t.trail} />
     </div>
   </div>
 </section>

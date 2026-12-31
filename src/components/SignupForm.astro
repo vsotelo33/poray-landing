@@ -1,37 +1,43 @@
 ---
 import { CONTACT, LEGAL } from "../config/site";
-import { CONSENT, MODES, PLATFORMS } from "../lib/signup";
+import { copyFor } from "../i18n";
+import { FORM_COPY } from "../i18n/form";
+import { ROUTES } from "../i18n/locale";
+import { PLATFORMS } from "../lib/signup";
 import { href } from "../lib/url";
 
-const privacy = href("privacidad/");
-const [betaConsentText] = CONSENT.beta.split("Política de privacidad");
+const { locale, copy } = copyFor(Astro.currentLocale);
+const t = copy.form;
+const { consent, button } = FORM_COPY[locale];
+const privacy = href(ROUTES.privacy[locale]);
+const [betaConsentText] = consent.beta.split(t.privacy);
 ---
 
 <signup-form>
   <noscript>
     <p>
-      Para registrarte desde aquí, activa JavaScript. También puedes escribirnos a{" "}
+      {t.noscript}{" "}
       <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
     </p>
   </noscript>
 
   <form novalidate>
     <fieldset class="kinds">
-      <legend>¿Qué quieres?</legend>
+      <legend>{t.kind}</legend>
       <div>
         <label>
           <input type="radio" name="kind" value="beta" checked />
-          <span><strong>Quiero probarla</strong> Usa la app antes que todos</span>
+          <span><strong>{t.beta[0]}</strong> {t.beta[1]}</span>
         </label>
         <label>
           <input type="radio" name="kind" value="news" />
-          <span><strong>Solo novedades</strong> Te escribimos cuando haya algo bueno</span>
+          <span><strong>{t.news[0]}</strong> {t.news[1]}</span>
         </label>
       </div>
     </fieldset>
 
     <div class="field">
-      <label for="email">Correo <span class="required" aria-hidden="true">*</span></label>
+      <label for="email">{t.email} <span class="required" aria-hidden="true">*</span></label>
       <input
         id="email"
         name="email"
@@ -39,7 +45,7 @@ const [betaConsentText] = CONSENT.beta.split("Política de privacidad");
         required
         maxlength="254"
         autocomplete="email"
-        placeholder="tucorreo@ejemplo.com"
+        placeholder={t.emailExample}
         aria-describedby="email-error"
       />
       <p class="error" id="email-error" data-error="email"></p>
@@ -47,42 +53,42 @@ const [betaConsentText] = CONSENT.beta.split("Política de privacidad");
 
     <div class="group" data-only="beta">
       <div class="field">
-        <label for="platform">Tu celular <span class="required" aria-hidden="true">*</span></label>
+        <label for="platform">{t.platform} <span class="required" aria-hidden="true">*</span></label>
         <select id="platform" name="platform" required aria-describedby="platform-error">
-          <option value="">Elige uno</option>
+          <option value="">{t.choose}</option>
           {Object.entries(PLATFORMS).map(([value, label]) => <option value={value}>{label}</option>)}
         </select>
         <p class="error" id="platform-error" data-error="platform"></p>
       </div>
       <div class="pair">
         <div class="field">
-          <label for="mode">Cómo sales más <small>(opcional)</small></label>
+          <label for="mode">{t.mode} <small>{t.optional}</small></label>
           <select id="mode" name="mode">
-            <option value="">Sin responder</option>
-            {Object.entries(MODES).map(([value, label]) => <option value={value}>{label}</option>)}
+            <option value="">{t.noAnswer}</option>
+            {Object.entries(t.modes).map(([value, label]) => <option value={value}>{label}</option>)}
           </select>
         </div>
         <div class="field">
-          <label for="region">Tu región <small>(opcional)</small></label>
-          <input id="region" name="region" type="text" maxlength="60" autocomplete="address-level1" placeholder="Arequipa, Piura…" />
+          <label for="region">{t.region} <small>{t.optional}</small></label>
+          <input id="region" name="region" type="text" maxlength="60" autocomplete={t.regionAutocomplete as "off"} placeholder={t.regionExample} />
         </div>
       </div>
       <label class="check">
         <input type="checkbox" name="hasRoutes" />
-        <span>Me sé unas buenas rutas y quiero compartirlas.</span>
+        <span>{t.hasRoutes}</span>
       </label>
       <div class="consents">
         <label class="check">
           <input type="checkbox" name="betaConsent" required aria-describedby="beta-consent-error" />
           <span>
-            {betaConsentText}<a href={privacy} target="_blank">Política de privacidad</a>.
+            {betaConsentText}<a href={privacy} target="_blank">{t.privacy}</a>.
             <span class="required" aria-hidden="true">*</span>
           </span>
         </label>
         <p class="error" id="beta-consent-error" data-error="consent"></p>
         <label class="check">
           <input type="checkbox" name="newsConsent" />
-          <span>{CONSENT.news} <small>(opcional)</small></span>
+          <span>{consent.news} <small>{t.optional}</small></span>
         </label>
       </div>
     </div>
@@ -90,60 +96,52 @@ const [betaConsentText] = CONSENT.beta.split("Política de privacidad");
     <div class="group consents" data-only="news" hidden>
       <label class="check">
         <input type="checkbox" name="newsOnlyConsent" required aria-describedby="news-consent-error" />
-        <span>{CONSENT.news} <span class="required" aria-hidden="true">*</span></span>
+        <span>{consent.news} <span class="required" aria-hidden="true">*</span></span>
       </label>
       <p class="error" id="news-consent-error" data-error="consent"></p>
     </div>
 
     <!-- Invisible to people. Only bots fill it in. -->
     <div class="trap" aria-hidden="true">
-      <label>No llenes este campo <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      <label>{t.trap} <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
     </div>
 
     <!-- Only shows something if Cloudflare needs to ask the person. -->
     <div class="bot-check" data-bot-check></div>
 
-    <button type="submit">Quiero probarla</button>
+    <button type="submit">{button.beta}</button>
     <p class="error" role="alert" data-error="form"></p>
 
     <p class="notice">
-      {LEGAL.controllerName} guardará tus datos para lo que elijas arriba. Los campos con * son
-      obligatorios: sin ellos no podemos inscribirte. Puedes pedir ver, corregir o borrar tus datos
-      en <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>. Más detalles en la{" "}
-      <a href={privacy} target="_blank">Política de privacidad</a>.
+      {t.notice(LEGAL.controllerName)} <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.{" "}
+      {t.noticeMore}{" "}
+      <a href={privacy} target="_blank">{t.privacy}</a>.
     </p>
   </form>
 
   <div class="done" tabindex="-1" hidden>
-    <h3>¡Ya estás en la lista!</h3>
+    <h3>{t.done}</h3>
     <p data-message></p>
-    <button type="button" data-again>Registrar otro correo</button>
+    <button type="button" data-again>{t.again}</button>
   </div>
 </signup-form>
 
 <script>
   import { FIREBASE } from "../config/site";
+  import { FORM_COPY } from "../i18n/form";
   import { saveSignup } from "../lib/firestore";
   import { Welcome } from "../lib/welcome";
   import { parseSignup, type FieldErrors, type SignupKind } from "../lib/signup";
 
-  const COPY = {
-    beta: {
-      button: "Quiero probarla",
-      done: (email: string) => `Apenas abramos las pruebas te escribimos a ${email}. ¿Está mal escrito? Regístrate otra vez y listo.`,
-    },
-    news: {
-      button: "Quiero recibir novedades",
-      done: (email: string) => `Te escribimos a ${email} cuando haya algo bueno que contar. ¿Está mal escrito? Regístrate otra vez y listo.`,
-    },
-  };
+  const LOCALE = document.documentElement.lang === "en" ? "en" : "es";
+  const COPY = FORM_COPY[LOCALE];
 
   class SignupFormElement extends HTMLElement {
     #form = this.querySelector("form")!;
     #submit = this.querySelector<HTMLButtonElement>("button[type=submit]")!;
     #done = this.querySelector<HTMLElement>(".done")!;
 
-    #welcome = new Welcome(this.querySelector<HTMLElement>("[data-bot-check]")!);
+    #welcome = new Welcome(this.querySelector<HTMLElement>("[data-bot-check]")!, LOCALE);
 
     #askedToCheck = false;
 
@@ -178,7 +176,7 @@ const [betaConsentText] = CONSENT.beta.split("Política de privacidad");
       for (const group of this.#form.querySelectorAll<HTMLElement>("[data-only]")) {
         group.hidden = group.dataset.only !== kind;
       }
-      this.#submit.textContent = COPY[kind].button;
+      this.#submit.textContent = COPY.button[kind];
     }
 
     #showErrors(errors: FieldErrors & { form?: string }) {
@@ -200,26 +198,26 @@ const [betaConsentText] = CONSENT.beta.split("Política de privacidad");
 
     async #send() {
       const data = new FormData(this.#form);
-      const result = parseSignup(data);
+      const result = parseSignup(data, LOCALE);
       this.#showErrors(result.ok ? {} : result.errors);
       if (!result.ok) return;
 
       this.#submit.disabled = true;
-      this.#submit.textContent = "Enviando…";
+      this.#submit.textContent = COPY.button.sending;
       try {
         // Asked once: whoever can't pass the check still gets registered, just without the email.
         if ((await this.#welcome.check()) === "waiting-for-person" && !this.#askedToCheck) {
           this.#askedToCheck = true;
-          this.#showErrors({ form: "Falta un pasito: marca la casilla de arriba y vuelve a tocar el botón." });
+          this.#showErrors({ form: COPY.errors.botCheck });
           return;
         }
         if (!data.get("website")) {
           await saveSignup(FIREBASE, result.signup);
           void this.#welcome.send(result.signup);
         }
-        this.#finish(COPY[result.signup.kind].done(result.signup.email));
+        this.#finish(COPY.done[result.signup.kind](result.signup.email));
       } catch {
-        this.#showErrors({ form: "No pudimos guardar tu registro. Revisa tu conexión e inténtalo otra vez." });
+        this.#showErrors({ form: COPY.errors.save });
       } finally {
         this.#submit.disabled = false;
         this.#showKind();

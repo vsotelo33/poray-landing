@@ -1,47 +1,31 @@
 ---
-import create from "../assets/screens/create.jpg";
-import offRoute from "../assets/screens/off-route.jpg";
-import share from "../assets/screens/share.jpg";
+import { copyFor } from "../i18n";
+import { SCREENS } from "../lib/screens";
 import Phone from "./Phone.astro";
 
+const { locale, copy } = copyFor(Astro.currentLocale);
+const t = copy.steps;
+const screens = SCREENS[locale];
 const steps = [
-  {
-    title: "Créala",
-    text: "Sal a la ruta y Poray va dibujando tu camino. ¿Ya te lo sabes de memoria? Márcalo con el dedo en el mapa. Y si tienes rutas de otra app en GPX, tráelas.",
-    screen: create,
-    alt: "Pantalla ilustrada para crear una ruta tocando puntos en el mapa",
-    color: "var(--green)",
-  },
-  {
-    title: "Pásala",
-    text: "Mándala por WhatsApp como quien manda un meme. Va con tu nombre, y hasta el que no tiene la app puede echarle un ojo.",
-    screen: share,
-    alt: "Pantalla ilustrada para compartir el enlace de una ruta",
-    color: "var(--orange)",
-  },
-  {
-    title: "Síguela",
-    text: "Tu gente la descarga y arranca: gratis y sin crear cuenta. ¿Se salieron del camino? El celular les pasa la voz.",
-    screen: offRoute,
-    alt: "Pantalla ilustrada que avisa que saliste de la ruta y hacia dónde volver",
-    color: "var(--pink-light)",
-  },
+  { ...t.create, image: screens.create, color: "var(--green)" },
+  { ...t.share, image: screens.share, color: "var(--orange)" },
+  { ...t.follow, image: screens.offRoute, color: "var(--pink-light)" },
 ];
 ---
 
 <section id="como">
   <div class="wrap section stack">
-    <h2 class="title">Créala, pásala y síguela</h2>
+    <h2 class="title">{t.title}</h2>
     <ol>
       {
-        steps.map(({ title, text, screen, alt, color }, index) => (
+        steps.map(({ title, text, screen, image, color }, index) => (
           <li>
             <h3 style={`color: ${color}`}>
               {index + 1}. {title}
             </h3>
             <p>{text}</p>
             <div class="screen">
-              <Phone screen={screen} alt={alt} color={color} />
+              <Phone screen={image} alt={screen} color={color} />
             </div>
           </li>
         ))
