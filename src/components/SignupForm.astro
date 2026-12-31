@@ -100,6 +100,9 @@ const [betaConsentText] = CONSENT.beta.split("Política de privacidad");
       <label>No llenes este campo <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
     </div>
 
+    <!-- Only shows something if Cloudflare needs to ask the person. -->
+    <div class="bot-check" data-bot-check></div>
+
     <button type="submit">Quiero probarla</button>
     <p class="error" role="alert" data-error="form"></p>
 
@@ -110,9 +113,6 @@ const [betaConsentText] = CONSENT.beta.split("Política de privacidad");
       <a href={privacy} target="_blank">Política de privacidad</a>.
     </p>
   </form>
-
-  <!-- Only shows something if Cloudflare needs to ask the person. -->
-  <div data-bot-check></div>
 
   <div class="done" tabindex="-1" hidden>
     <h3>¡Ya estás en la lista!</h3>
@@ -144,6 +144,8 @@ const [betaConsentText] = CONSENT.beta.split("Política de privacidad");
     #done = this.querySelector<HTMLElement>(".done")!;
 
     #welcome = new Welcome(this.querySelector<HTMLElement>("[data-bot-check]")!);
+
+    #askedToCheck = false;
 
     connectedCallback() {
       this.#form.addEventListener("focusin", () => this.#welcome.prepare(), { once: true });
@@ -205,6 +207,12 @@ const [betaConsentText] = CONSENT.beta.split("Política de privacidad");
       this.#submit.disabled = true;
       this.#submit.textContent = "Enviando…";
       try {
+        // Asked once: whoever can't pass the check still gets registered, just without the email.
+        if ((await this.#welcome.check()) === "waiting-for-person" && !this.#askedToCheck) {
+          this.#askedToCheck = true;
+          this.#showErrors({ form: "Falta un pasito: marca la casilla de arriba y vuelve a tocar el botón." });
+          return;
+        }
         if (!data.get("website")) {
           await saveSignup(FIREBASE, result.signup);
           void this.#welcome.send(result.signup);
@@ -371,6 +379,10 @@ const [betaConsentText] = CONSENT.beta.split("Política de privacidad");
   }
 
   .error:empty {
+    display: none;
+  }
+
+  .bot-check:empty {
     display: none;
   }
 
