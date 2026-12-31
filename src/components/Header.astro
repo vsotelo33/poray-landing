@@ -32,15 +32,38 @@ const translation = href(ROUTES[page][other]);
   </div>
 </header>
 <aside class="hint" lang={other} data-language-hint={other} aria-label={t.other.short} hidden>
-  <div class="wrap">{t.other.hint} <a href={translation} hreflang={other}>{t.other.go}</a></div>
+  <div class="wrap">
+    <p>{t.other.hint} <a href={translation} hreflang={other}>{t.other.go}</a></p>
+    <button type="button" aria-label={t.other.close}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+        <path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
 </aside>
 {/* Runs before the page is painted, so the line never pushes the content down. */}
 <script is:inline>
   (() => {
     const hint = document.querySelector("[data-language-hint]");
     const languages = navigator.languages.map((language) => language.slice(0, 2));
+    const KEY = "poray:language-hint";
+    // Storage throws when the browser blocks it: then the line just comes back next time.
+    const closed = () => {
+      try {
+        return localStorage.getItem(KEY) === "closed";
+      } catch {
+        return false;
+      }
+    };
     // Spanish readers who browse in several languages are fine with the Spanish page.
-    hint.hidden = hint.dataset.languageHint === "en" ? languages.includes("es") : languages[0] !== "es";
+    const understood = hint.dataset.languageHint === "en" ? languages.includes("es") : languages[0] !== "es";
+    hint.hidden = understood || closed();
+    hint.querySelector("button").addEventListener("click", () => {
+      hint.hidden = true;
+      try {
+        localStorage.setItem(KEY, "closed");
+      } catch {}
+    });
   })();
 </script>
 
@@ -97,11 +120,33 @@ const translation = href(ROUTES[page][other]);
   }
 
   .hint {
-    padding-block: 10px;
+    padding-block: 4px;
     background: var(--yellow);
     color: var(--ink);
     font-size: 1rem;
     font-weight: 600;
+  }
+
+  .hint .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .hint button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -11px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
   }
 
   .hint a {
@@ -111,7 +156,7 @@ const translation = href(ROUTES[page][other]);
     font-weight: 800;
   }
 
-  .hint a:focus-visible {
+  .hint :focus-visible {
     outline-color: var(--ink);
   }
 

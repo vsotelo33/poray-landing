@@ -20,7 +20,7 @@ const es = {
     ],
     cta: "Quiero probarla",
     /** Link to the other language, written in that language. */
-    other: { short: "EN", label: "EN, read this page in English", hint: "Hi! This page is also in English.", go: "Read it in English" },
+    other: { short: "EN", label: "EN, read this page in English", hint: "Hi! This page is also in English.", go: "Read it in English", close: "Close" },
   },
   hero: {
     title: "¡Por ahí es!",

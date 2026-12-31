@@ -24,7 +24,7 @@ const en: typeof es = {
       ["#preguntas", "Questions"],
     ],
     cta: "Try it first",
-    other: { short: "ES", label: "ES, leer esta página en español", hint: "¡Hola! Esta página también está en español.", go: "Leer en español" },
+    other: { short: "ES", label: "ES, leer esta página en español", hint: "¡Hola! Esta página también está en español.", go: "Leer en español", close: "Cerrar" },
   },
   hero: {
     title: "This way!",
