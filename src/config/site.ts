@@ -47,7 +47,7 @@ export const WELCOME = {
 };
 
 /** Languages the deployed backend can send the welcome email in. */
-export const WELCOME_LANGUAGES: Locale[] = ["es"];
+export const WELCOME_LANGUAGES: Locale[] = ["es", "en"];
 
 /**
  * Turn on once "Interesados en Poray" is filed with the national data protection
