@@ -3,6 +3,7 @@ import { Picture } from "astro:assets";
 import art from "../assets/brand/hero.png";
 import vehicle from "../assets/screens/vehicle.jpg";
 import Combi from "./Combi.astro";
+import Drive from "./Drive.astro";
 import Phone from "./Phone.astro";
 
 // Real elevation profile of the Taucca to Lamay descent, exaggerated.
@@ -65,7 +66,9 @@ const bands = [
         screen={vehicle}
         alt="Pantalla ilustrada: un carrito chicha sigue la ruta rosada hasta Moray"
         priority
-      />
+      >
+        <Drive />
+      </Phone>
     </div>
   </div>
 </section>

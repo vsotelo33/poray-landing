@@ -26,7 +26,7 @@ export const LEGAL = {
   /** Country of the Firestore location, e.g. "Chile" for southamerica-west1. */
   databaseCountry: "Estados Unidos",
   /** Last change to the privacy policy, as YYYY-MM-DD. */
-  policyUpdated: "2026-12-28",
+  policyUpdated: "2026-12-31",
 };
 
 /**
@@ -47,8 +47,7 @@ export const WELCOME = {
   turnstileSiteKey: "0x4AAAAAAHKo5oPtWXXzU-nd",
 };
 
-/** Turn on once the endpoint answers, and update LEGAL.policyUpdated with it. */
-export const WELCOME_ON: boolean = false;
+export const WELCOME_ON: boolean = true;
 
 /**
  * Turn on once "Interesados en Poray" is filed with the national data protection

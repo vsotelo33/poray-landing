@@ -22,10 +22,12 @@ const { screen, alt, color = "var(--yellow)", priority = false } = Astro.props;
     loading={priority ? "eager" : "lazy"}
     fetchpriority={priority ? "high" : "auto"}
   />
+  <slot />
 </div>
 
 <style>
   .phone {
+    position: relative;
     max-width: 310px;
     overflow: hidden;
     border: 9px solid var(--ink);
