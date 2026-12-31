@@ -39,15 +39,16 @@ export const FIREBASE = {
 };
 
 /**
- * Welcome email, sent by the Poray backend after a sign-up is saved. It stays
- * off until the public site key of the Cloudflare Turnstile widget is set.
+ * Welcome email, sent by the Poray backend after a sign-up is saved. The
+ * Cloudflare Turnstile site key is public; its secret lives only in the backend.
  */
 export const WELCOME = {
   endpoint: "https://api-dev.poray.app/v1/signups/welcome",
-  turnstileSiteKey: "",
+  turnstileSiteKey: "0x4AAAAAAHKo5oPtWXXzU-nd",
 };
 
-export const WELCOME_ON = WELCOME.turnstileSiteKey !== "";
+/** Turn on once the endpoint answers, and update LEGAL.policyUpdated with it. */
+export const WELCOME_ON: boolean = false;
 
 /**
  * Turn on once "Interesados en Poray" is filed with the national data protection
