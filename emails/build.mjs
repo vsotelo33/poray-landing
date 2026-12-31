@@ -2,7 +2,7 @@
  * Builds the welcome emails: `node emails/build.mjs`.
  *
  * Tables, inline styles and text only: no images, so nothing gets blocked. The
- * van is an emoji and the poster rings are nested tables. Mail apps that load
+ * van is drawn with colored cells and the poster rings are nested tables. Mail apps that load
  * web fonts show Shrikhand; the rest fall back to a bold italic serif.
  *
  * {{celular}} is the only placeholder, for the beta. The backend fills it from
@@ -22,7 +22,7 @@ const CONTACT = "privacidad@poray.app";
 
 const MAILS = {
   beta: {
-    subject: "¡Ya estás en la lista! 🚐",
+    subject: "¡Ya estás en la lista! 🎉",
     preheader: "Apenas abramos las pruebas, te pasamos la voz.",
     title: "¡Ya estás en la lista!",
     lead: "Qué bueno que te animaste. Ya estás en la fila para probar Poray antes que casi todo el mundo.",
@@ -35,7 +35,7 @@ const MAILS = {
     leaveSubject: "Quiero salir de la lista",
   },
   news: {
-    subject: "¡Listo! Te pasamos la voz 🚐",
+    subject: "¡Listo! Te pasamos la voz 📣",
     preheader: "Te escribimos cuando haya algo bueno que contar.",
     title: "¡Te pasamos la voz!",
     lead: "Ya eres de los primeros en enterarte de lo que se viene con Poray.",
@@ -72,6 +72,35 @@ const rings = (colors, content) =>
 const road = [PINK, ORANGE, YELLOW]
   .map((color) => `<tr><td height="5" bgcolor="${color}" style="height:5px;font-size:0;line-height:0;background-color:${color};">&nbsp;</td></tr><tr><td height="4" style="height:4px;font-size:0;line-height:0;">&nbsp;</td></tr>`)
   .join("");
+
+/**
+ * The van: rows of [width, color, radius] cells, 112 px wide in all. No color
+ * means a gap. Mail apps without rounded corners just show it more square.
+ */
+const GLASS = "#241b4a";
+const WHITE = "#ffffff";
+const VAN = [
+  [9, [[20], [24, GREEN, "4px 4px 0 0"], [3], [18, PINK, "4px 4px 0 0"], [3], [22, ORANGE, "4px 4px 0 0"], [22]]],
+  [3, [[12], [88, WHITE], [12]]],
+  [3, [[112]]],
+  [7, [[104, YELLOW, "12px 14px 0 0"], [8]]],
+  [18, [[7, YELLOW], [21, GLASS, "4px"], [5, YELLOW], [21, GLASS, "4px"], [5, YELLOW], [14, ORANGE], [5, YELLOW], [22, GLASS, "4px 10px 4px 4px"], [4, YELLOW], [8]]],
+  [5, [[107, YELLOW, "0 5px 0 0"], [5]]],
+  [4, [[112, PINK, "0 6px 0 0"]]],
+  [4, [[8, PINK], [90, YELLOW], [8, PINK], [6, WHITE]]],
+  [5, [[112, PINK]]],
+  [10, [[14, PINK], [3], [18, GREEN, "9px 9px 0 0"], [3], [36, PINK], [3], [18, GREEN, "9px 9px 0 0"], [3], [14, PINK, "0 0 6px 0"]]],
+  [9, [[17], [18, GREEN, "0 0 9px 9px"], [42], [18, GREEN, "0 0 9px 9px"], [17]]],
+];
+const van = VAN.map(
+  ([height, cells]) =>
+    `<table role="presentation" width="112" cellpadding="0" cellspacing="0" border="0" style="width:112px;"><tr>${cells
+      .map(
+        ([width, color, radius]) =>
+          `<td width="${width}" height="${height}"${color ? ` bgcolor="${color}"` : ""} style="width:${width}px;height:${height}px;padding:0;font-size:0;line-height:0;${color ? `background-color:${color};` : ""}${radius ? `border-radius:${radius};` : ""}"></td>`,
+      )
+      .join("")}</tr></table>`,
+).join("");
 
 const button = (label, url) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
 <td bgcolor="${YELLOW}" style="background-color:${YELLOW};border-radius:8px;border-right:5px solid ${PINK};border-bottom:5px solid ${PINK};">
@@ -112,7 +141,7 @@ ${rings(
 )}
 </td></tr>
 
-<tr><td align="right" style="padding:14px 34px 0;font-size:40px;line-height:44px;">🚐</td></tr>
+<tr><td align="right" style="padding:18px 34px 0;">${van}</td></tr>
 <tr><td>${table("", road)}</td></tr>
 
 <tr><td class="pad" style="padding:30px 34px 0;">
