@@ -22,11 +22,11 @@ const sun = [
     <ul>
       {
         plans.map(({ name, title, text, color }, index) => (
-          <li data-reveal="stamp" style={`--color: ${color}; --i: ${index}`}>
+          <li data-reveal="stamp" data-scene style={`--color: ${color}; --i: ${index}`}>
             <svg aria-hidden="true" viewBox="0 0 320 200" width="320" height="200" preserveAspectRatio="xMidYMax slice">
               <g class="sun">
-                {sun.map(([fill, r]) => (
-                  <circle cx={name === "lake" ? 160 : 232} cy={name === "lake" ? 92 : 70} r={r} fill={fill} />
+                {sun.map(([fill, r], ring) => (
+                  <circle class="ring" style={`--ring: ${4 - ring}`} cx={name === "lake" ? 160 : 232} cy={name === "lake" ? 92 : 70} r={r} fill={fill} />
                 ))}
               </g>
               <g stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
@@ -38,7 +38,7 @@ const sun = [
                     <path d="M40 206q44-6 52-28t42-26 6-30-16-26" fill="none" stroke-width="15" />
                     <path d="M40 206q44-6 52-28t42-26 6-30-16-26" fill="none" stroke="var(--yellow)" stroke-width="6" />
                     <path d="M118 42V10" stroke="#fff" />
-                    <path d="M120 10h34l-9 10 9 10h-34z" fill="var(--pink)" />
+                    <path class="flag" d="M120 10h34l-9 10 9 10h-34z" fill="var(--pink)" />
                   </>
                 )}
                 {name === "lake" && (
@@ -47,7 +47,9 @@ const sun = [
                     <path d="M172 140 262 40l90 100z" fill="var(--green)" />
                     <path d="M58 44 38 69l19 10 24-10zM262 40l-24 27 24 11 25-10z" fill="#fff" />
                     <path d="M-10 136h340v80H-10z" fill="#12b5d6" />
-                    <path d="M30 156h52M112 156h96M242 156h44M60 174h70M168 174h92M104 190h60" fill="none" stroke="#fff" />
+                    {["M30 156h52M112 156h96M242 156h44", "M60 174h70M168 174h92", "M104 190h60M206 190h34"].map((d, row) => (
+                      <path class="water" style={`--row: ${row}`} d={d} fill="none" stroke="#fff" />
+                    ))}
                   </>
                 )}
                 {name === "town" && (
@@ -56,14 +58,16 @@ const sun = [
                     <path d="M52 192v-62h76v62z" fill="#fff" />
                     <path d="M40 132 90 92l50 40z" fill="var(--orange)" />
                     <path d="M80 192v-32q10-12 20 0v32z" fill="var(--pink)" />
-                    <path d="M178 160h108q0 36-54 36t-54-36z" fill="var(--pink)" />
-                    <path d="M170 160h124" stroke-width="13" />
-                    <path d="M170 160h124" stroke="var(--yellow)" />
-                    {["M204 142q-10-11 0-22t0-22", "M232 142q-10-11 0-22t0-22", "M260 142q-10-11 0-22t0-22"].map((d) => (
-                      <>
+                    <g class="bowl">
+                      <path d="M178 160h108q0 36-54 36t-54-36z" fill="var(--pink)" />
+                      <path d="M170 160h124" stroke-width="13" />
+                      <path d="M170 160h124" stroke="var(--yellow)" />
+                    </g>
+                    {["M204 142q-10-11 0-22t0-22", "M232 142q-10-11 0-22t0-22", "M260 142q-10-11 0-22t0-22"].map((d, puff) => (
+                      <g class="steam" style={`--puff: ${puff}`}>
                         <path d={d} fill="none" stroke-width="13" />
                         <path d={d} fill="none" stroke="#fff" />
-                      </>
+                      </g>
                     ))}
                   </>
                 )}
@@ -103,14 +107,105 @@ const sun = [
     background: #241b4a;
   }
 
-  .sun {
+  .ring,
+  .flag,
+  .steam,
+  .bowl {
     transform-box: fill-box;
     transform-origin: center;
-    transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
 
-  li:hover .sun {
-    transform: scale(1.14);
+  .flag {
+    transform-origin: 0 50%;
+  }
+
+  .bowl {
+    transform-origin: 50% 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sun {
+      animation: rise 1.4s 0.3s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+    }
+
+    /* The glow travels outwards, ring by ring. */
+    .ring {
+      animation: glow 2.4s calc(var(--ring) * 0.16s) ease-in-out infinite;
+    }
+
+    .flag {
+      animation: wave 0.9s ease-in-out infinite alternate;
+    }
+
+    .water {
+      animation: drift calc(1.7s + var(--row) * 0.35s) calc(var(--row) * -0.8s) ease-in-out infinite alternate;
+    }
+
+    .steam {
+      animation: puff 2.4s calc(var(--puff) * 0.5s) ease-in-out infinite both;
+    }
+
+    .bowl {
+      animation: simmer 1.2s ease-in-out infinite;
+    }
+
+    /* motion.ts marks the cards on screen: the rest cost nothing. */
+    :global(.motion) li:not(:global(.live)) :is(.sun, .ring, .flag, .water, .steam, .bowl) {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(110px);
+    }
+  }
+
+  @keyframes glow {
+    50% {
+      transform: scale(1.09);
+    }
+  }
+
+  @keyframes wave {
+    from {
+      transform: skewY(-9deg);
+    }
+    to {
+      transform: skewY(9deg) scaleX(0.86);
+    }
+  }
+
+  @keyframes drift {
+    from {
+      transform: translateX(-13px);
+    }
+    to {
+      transform: translateX(13px);
+    }
+  }
+
+  @keyframes puff {
+    0% {
+      opacity: 0;
+      transform: translateY(14px) scaleY(0.6);
+    }
+    45% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-16px) scaleX(1.25);
+    }
+  }
+
+  @keyframes simmer {
+    30% {
+      transform: rotate(-1.6deg);
+    }
+    70% {
+      transform: rotate(1.6deg);
+    }
   }
 
   .caption {

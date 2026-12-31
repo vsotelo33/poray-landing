@@ -1,6 +1,7 @@
 /**
  * Page motion, skipped for people who ask for less. Transform and opacity only,
- * except the route, which redraws one small map while it is on screen.
+ * except the route, which redraws one small map while it is on screen. The
+ * plan drawings move with CSS and pause off screen.
  */
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -128,6 +129,14 @@ function drawRoute(map: HTMLElement) {
   ).observe(map);
 }
 
+/** Endless scenes only run while they are on screen. */
+function playScenes() {
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) target.classList.toggle("live", isIntersecting);
+  });
+  for (const scene of document.querySelectorAll("[data-scene]")) observer.observe(scene);
+}
+
 /** Fetches the images below while the phone is idle, so they are ready before the scroll reaches them. */
 function warmImages() {
   const connection = (navigator as { connection?: { saveData?: boolean } }).connection;
@@ -139,6 +148,9 @@ const combi = document.querySelector<SVGSVGElement>(".combi");
 if (combi) driveCombi(combi);
 const map = document.querySelector<HTMLElement>("[data-route]");
 if (map && !calm) drawRoute(map);
-if (!calm) reveal();
+if (!calm) {
+  reveal();
+  playScenes();
+}
 if (document.readyState === "complete") setTimeout(warmImages, 300);
 else addEventListener("load", () => setTimeout(warmImages, 300));
